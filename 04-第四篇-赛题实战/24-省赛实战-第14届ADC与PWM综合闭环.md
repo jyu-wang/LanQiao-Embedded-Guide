@@ -25,6 +25,7 @@
 | 维度 | 赛题功能需求摘要（原创归纳，完整题图与原卷请于官网获取） |
 |---|---|
 | **官方原题与测评入口** | 在 [4T 评测网（四梯评测网）](https://www.4t.wiki/) 刷第 14 届省赛真题并提交自动测评，或到 [蓝桥杯大赛官网](https://dasai.lanqiao.cn/) 获取原卷对照 |
+| **完整参考工程源码** | [14th-provincial 工程目录](../code/past_exams/14th-provincial/) · [main.c](../code/past_exams/14th-provincial/Core/Src/main.c) · [Lanqiao14.ioc](../code/past_exams/14th-provincial/Lanqiao14.ioc) · [使用说明](../code/past_exams/README.md) |
 | **硬件外设** | R37 电位器（`PB15 / ADC2_IN15`）、PWM 输出（`PA1 / TIM2_CH2`）、输入捕获测频（`PA7 / TIM3_CH2`）、LED/Key/LCD |
 | **三大界面** | `DATA`（模式 `M=L/H`、占空比 `P`、实时速度 `V`）；`PARA`（参数 `R`、`K`，范围 `1~10`）；`RECD`（切换次数 `N`、高频最大速度 `MH`、低频最大速度 `ML`） |
 | **按键规则** | `B1` 切换界面（退出 `PARA` 参数才生效）；`B2` 在 `DATA` 触发高低频切换（5s 内不可重入）、在 `PARA` 选 `R/K`；`B3/B4` 调参；`B4` 在 `DATA` 长按 `>=2s` 锁定占空比、解锁状态下不可再解锁 |

@@ -12,7 +12,7 @@
 
 - **适用对象**：从未参加过蓝桥杯、仅有少量 C 语言基础、希望从零系统掌握 STM32G4 开发并冲击省赛一等奖与全国总决赛的同学与协会学员。
 - **硬件平台**：CT117E-M4 V1.2（主控 `STM32G431RBT6`，板载 `24MHz` HSE 晶振，标准 `80MHz` 主频，自带 DAP-Link 下载器与虚拟串口）。
-- **版本说明**：本仓库现已升级为 `v2.1.0` 完整教材版（包含全部 31 章正文、第 14–16 届省赛与第 13/15/16 届国赛一届一章全流程实战、国赛防乱套方法论、8 篇附录以及统一 `code/` 工程模块；原始个人知识库保留在 [v1.0.0 Release](https://github.com/jyu-wang/LanQiao-Embedded-Guide/releases/tag/v1.0.0) 中）。
+- **版本说明**：本仓库现已升级为 `v2.2.0` 完整教材+真题源码版（包含全部 31 章正文、第 14–16 届省赛与第 13/15/16 届国赛一届一章全流程实战、7 套可打开 `.ioc`/Keil 的历届真题完整工程源码、国赛防乱套方法论、8 篇附录以及统一 `code/` 工程模块；原始个人知识库保留在 [v1.0.0 Release](https://github.com/jyu-wang/LanQiao-Embedded-Guide/releases/tag/v1.0.0) 中）。
 
 ---
 
@@ -69,6 +69,7 @@
 - [附录 A7 · 考前自查与赛场避坑终极清单](./05-附录与速查/A7-考前自查与赛场避坑终极清单.md)
 - [附录 A8 · 真题考点覆盖矩阵与 v1 笔记映射表](./05-附录与速查/A8-真题考点覆盖矩阵与v1笔记映射表.md)
 - [配套代码库说明 · `code/` 统一工程模块与阶段示例](./code/README.md)
+- [历届真题完整工程源码 · `code/past_exams/`（7 套 CubeMX + Keil 工程）](./code/past_exams/README.md)
 
 ---
 
@@ -103,7 +104,7 @@
 
 ### 2. Obsidian 离线阅读与下载
 
-1. **下载离线 ZIP 压缩包**（无需安装 Git）：前往 [Releases 页面](https://github.com/jyu-wang/LanQiao-Embedded-Guide/releases/latest) 下载 `LanQiao-Embedded-Guide-v2.1.0.zip`（直链：[v2.1.0 ZIP 下载](https://github.com/jyu-wang/LanQiao-Embedded-Guide/releases/download/v2.1.0/LanQiao-Embedded-Guide-v2.1.0.zip)），解压后在 Obsidian 中选择 **打开本地仓库（Open folder as vault）** 即可离线使用。
+1. **下载离线 ZIP 压缩包**（无需安装 Git）：前往 [Releases 页面](https://github.com/jyu-wang/LanQiao-Embedded-Guide/releases/latest) 下载 `LanQiao-Embedded-Guide-v2.2.0.zip`（直链：[v2.2.0 ZIP 下载](https://github.com/jyu-wang/LanQiao-Embedded-Guide/releases/download/v2.2.0/LanQiao-Embedded-Guide-v2.2.0.zip)），解压后在 Obsidian 中选择 **打开本地仓库（Open folder as vault）** 即可离线使用。
 2. **Git 克隆**：
    ```bash
    git clone https://github.com/jyu-wang/LanQiao-Embedded-Guide.git

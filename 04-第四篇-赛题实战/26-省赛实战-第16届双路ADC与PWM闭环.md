@@ -24,6 +24,7 @@
 | 维度 | 赛题功能需求摘要（原创归纳，完整题图与原卷请于官网获取） |
 |---|---|
 | **官方原题与测评入口** | 在 [4T 评测网（四梯评测网）](https://www.4t.wiki/) 刷第 16 届省赛真题并提交自动测评，或到 [蓝桥杯大赛官网](https://dasai.lanqiao.cn/) 获取原卷对照 |
+| **完整参考工程源码** | [16th-provincial 工程目录](../code/past_exams/16th-provincial/) · [main.c](../code/past_exams/16th-provincial/Core/Src/main.c) · [Lanqiao6_new.ioc](../code/past_exams/16th-provincial/Lanqiao6_new.ioc) · [使用说明](../code/past_exams/README.md) |
 | **硬件外设** | `R37 (PB15 / ADC2_IN15)` 控占空比；`R38 (PB12 / ADC1_IN11)` 控频率；`PA7 (TIM3_CH2)` 输出 PWM；`PA15 (TIM2_CH1)` 32 位捕获 |
 | **三大界面** | `PWM` 监控界面（频率、占空比、捕获测频、`UNLOCK/LOCK`、运行时长）；`RECD`（最近异常记录）；`PARA`（`DS`, `DR`, `FS`, `FR`） |
 | **参数规则** | 默认 `DS=1, DR=80, FS=100, FR=2000`；退出 `PARA` 时校验 `10+DS<=DR` 且 `1000+FS<=FR`，非法则本次修改无效恢复原值 |

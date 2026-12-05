@@ -6,3 +6,14 @@ Thumbs.db
 *.swp
 *.tmp
 *~
+.mxproject
+*.uvguix.*
+*.uvoptx
+Objects/
+Listings/
+DebugConfig/
+*.axf
+*.crf
+*.d
+*.o
+*.dep
