@@ -12,7 +12,7 @@
 
 - **适用对象**：从未参加过蓝桥杯、仅有少量 C 语言基础、希望从零系统掌握 STM32G4 开发并冲击省赛一等奖与全国总决赛的同学与协会学员。
 - **硬件平台**：CT117E-M4 V1.2（主控 `STM32G431RBT6`，板载 `24MHz` HSE 晶振，标准 `80MHz` 主频，自带 DAP-Link 下载器与虚拟串口）。
-- **版本说明**：本仓库现已升级为 `v2.3.0`（包含全部 **32 章正文**：第 14–17 届省赛与第 13/15/16 届国赛一届一章全流程实战、国赛防乱套方法论、8 篇附录、统一 `code/` 模块、综合起步工程 [`code/template/`](./code/template/README.md)、**7 套可打开 `.ioc`/Keil 的历届真题完整工程源码** [`code/past_exams/`](./code/past_exams/README.md) 以及基于 VitePress 的在线电子书站点；原始个人知识库保留在 [v1.0.0 Release](https://github.com/jyu-wang/LanQiao-Embedded-Guide/releases/tag/v1.0.0) 中）。
+- **版本说明**：本仓库现已升级为 `v2.3.1`（包含全部 **32 章正文**：第 14–17 届省赛与第 13/15/16 届国赛一届一章全流程实战、国赛防乱套方法论、8 篇附录、极简考场风格 `code/` 模块、综合起步工程 [`code/template/`](./code/template/README.md)、**7 套可打开 `.ioc`/Keil 的历届真题完整工程源码** [`code/past_exams/`](./code/past_exams/README.md) 以及基于 VitePress 的在线电子书站点；原始个人知识库保留在 [v1.0.0 Release](https://github.com/jyu-wang/LanQiao-Embedded-Guide/releases/tag/v1.0.0) 中）。
 
 ## 全书学习路线图
 
@@ -121,7 +121,7 @@ flowchart LR
 
 ### 3. Obsidian 离线阅读与下载
 
-1. **下载离线 ZIP 压缩包**（无需安装 Git）：前往 [Releases 页面](https://github.com/jyu-wang/LanQiao-Embedded-Guide/releases/latest) 下载 `LanQiao-Embedded-Guide-v2.3.0.zip`（直链：[v2.3.0 ZIP 下载](https://github.com/jyu-wang/LanQiao-Embedded-Guide/releases/download/v2.3.0/LanQiao-Embedded-Guide-v2.3.0.zip)），解压后在 Obsidian 中选择 **打开本地仓库（Open folder as vault）** 即可离线使用。
+1. **下载离线 ZIP 压缩包**（无需安装 Git）：前往 [Releases 页面](https://github.com/jyu-wang/LanQiao-Embedded-Guide/releases/latest) 下载 `LanQiao-Embedded-Guide-v2.3.1.zip`（直链：[v2.3.1 ZIP 下载](https://github.com/jyu-wang/LanQiao-Embedded-Guide/releases/download/v2.3.1/LanQiao-Embedded-Guide-v2.3.1.zip)），解压后在 Obsidian 中选择 **打开本地仓库（Open folder as vault）** 即可离线使用。
 2. **Git 克隆**：
    ```bash
    git clone https://github.com/jyu-wang/LanQiao-Embedded-Guide.git

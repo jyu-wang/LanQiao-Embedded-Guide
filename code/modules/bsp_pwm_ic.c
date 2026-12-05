@@ -8,17 +8,17 @@ void PWM_Set(TIM_HandleTypeDef *htim, uint32_t channel, uint32_t freq_hz, uint8_
     uint32_t arr;
     uint32_t ccr;
 
-    if (freq_hz < 16U) freq_hz = 16U; /* 防止 16 位定时器 ARR 超出 65535 */
-    if (duty > 100U) duty = 100U;
+    if (freq_hz < 16) freq_hz = 16; /* 防止 16 位定时器 ARR 超出 65535 */
+    if (duty > 100) duty = 100;
 
-    arr = (1000000UL / freq_hz) - 1UL;
-    ccr = ((arr + 1UL) * (uint32_t)duty) / 100UL;
+    arr = (1000000UL / freq_hz) - 1;
+    ccr = ((arr + 1) * duty) / 100;
 
     __HAL_TIM_SET_AUTORELOAD(htim, arr);
     __HAL_TIM_SET_COMPARE(htim, channel, ccr);
     if (htim->Instance->CNT > arr)
     {
-        __HAL_TIM_SET_COUNTER(htim, 0U);
+        __HAL_TIM_SET_COUNTER(htim, 0);
     }
 }
 
@@ -27,10 +27,10 @@ static void IC_Step(volatile IC_Channel_t *ch, TIM_HandleTypeDef *htim,
 {
     uint32_t diff;
 
-    if (ch->state == 0U)
+    if (ch->state == 0)
     {
         ch->cap1 = HAL_TIM_ReadCapturedValue(htim, tim_channel);
-        ch->state = 1U;
+        ch->state = 1;
     }
     else
     {
@@ -41,15 +41,15 @@ static void IC_Step(volatile IC_Channel_t *ch, TIM_HandleTypeDef *htim,
         }
         else
         {
-            diff = (max_cnt - ch->cap1) + ch->cap2 + 1UL;
+            diff = (max_cnt - ch->cap1) + ch->cap2 + 1;
         }
 
-        if (diff > 0UL)
+        if (diff > 0)
         {
             ch->freq_hz = 1000000UL / diff;
         }
         ch->last_tick = HAL_GetTick();
-        ch->state = 0U;
+        ch->state = 0;
     }
 }
 
@@ -67,9 +67,9 @@ void IC_Capture_Handler(TIM_HandleTypeDef *htim)
 
 uint32_t IC_Get_Freq(volatile IC_Channel_t *ch, uint32_t timeout_ms)
 {
-    if ((ch->freq_hz > 0UL) && ((HAL_GetTick() - ch->last_tick) > timeout_ms))
+    if ((ch->freq_hz > 0) && ((HAL_GetTick() - ch->last_tick) > timeout_ms))
     {
-        ch->freq_hz = 0UL;
+        ch->freq_hz = 0;
     }
     return ch->freq_hz;
 }

@@ -79,12 +79,11 @@ void LED_Disp(uint8_t dsLED);
 
 void LED_Disp(uint8_t dsLED)
 {
-    /* PC8~PC15 为低电平点亮；先全部拉高确保 8 盏灯全部熄灭 */
-    HAL_GPIO_WritePin(GPIOC, (uint16_t)0xFF00U, GPIO_PIN_SET);
-    /* 再将需要点亮的对应位拉低 */
-    HAL_GPIO_WritePin(GPIOC, (uint16_t)((uint16_t)dsLED << 8U), GPIO_PIN_RESET);
+    /* PC8~PC15 为低电平点亮；先灭全部 8 盏灯（只拉高高 8 位，不动 LCD 低 8 位） */
+    HAL_GPIO_WritePin(GPIOC, 0xFF00, GPIO_PIN_SET);
+    HAL_GPIO_WritePin(GPIOC, (uint16_t)(dsLED << 8), GPIO_PIN_RESET);
 
-    /* PD2 给一个高脉冲：透明放行 PC8~PC15 状态到 74HC573，随后锁死 */
+    /* PD2 给一个高脉冲：开锁存器放行 -> 关锁存器锁死 */
     HAL_GPIO_WritePin(GPIOD, GPIO_PIN_2, GPIO_PIN_SET);
     HAL_GPIO_WritePin(GPIOD, GPIO_PIN_2, GPIO_PIN_RESET);
 }
@@ -95,14 +94,14 @@ void LED_Disp(uint8_t dsLED)
 ```c
 /* 代码片段：验证上电全灭与 LD1 闪烁 */
 /* USER CODE BEGIN 2 */
-LED_Disp(0x00U); /* 上电先手动刷新一次，确保全部熄灭并锁存 */
+LED_Disp(0x00); /* 上电先手动刷新一次，确保全部熄灭并锁存 */
 /* USER CODE END 2 */
 
 while (1)
 {
-    LED_Disp(0x01U); /* bit0=1 -> 只亮 LD1 */
+    LED_Disp(0x01); /* 只亮 LD1 */
     HAL_Delay(500);
-    LED_Disp(0x00U); /* 全灭 */
+    LED_Disp(0x00); /* 全灭 */
     HAL_Delay(500);
 }
 ```
@@ -112,10 +111,10 @@ while (1)
 
 ## 关键代码逐步拆解
 
-1. **`HAL_GPIO_WritePin(GPIOC, (uint16_t)0xFF00U, GPIO_PIN_SET);`**
-   为什么先写 `0xFF00U`（即 `PC8–PC15`）全高？注意千万不能直接传 `GPIO_PIN_All`（`0xFFFFU`）去全高，因为 `PC0–PC7` 是 LCD 的低 8 位数据线！只拉高高 8 位 `0xFF00U`（等效于 `GPIO_PIN_8 | ... | GPIO_PIN_15`），既灭掉了全部 8 盏灯，又不会乱动低 8 位引脚。
-2. **`(uint16_t)((uint16_t)dsLED << 8U)`**
-   `dsLED` 的 `bit0`–`bit7` 分别对应 `LD1`–`LD8`，而物理引脚是从 `PC8` 开始，所以必须先强制转成 `uint16_t` 再左移 8 位，交给 `HAL_GPIO_WritePin(..., GPIO_PIN_RESET)` 把对应位拉低点亮。
+1. **`HAL_GPIO_WritePin(GPIOC, 0xFF00, GPIO_PIN_SET);`**
+   为什么先写 `0xFF00`（即 `PC8–PC15`）全高？注意千万不能随便用全端口去乱动低 8 位（部分模板写 `GPIO_PIN_All` 也能工作，但只操作高 8 位 `0xFF00` 最稳，因为 `PC0–PC7` 是 LCD 的低 8 位数据线！），这句一次性熄灭全部 8 盏灯且不干扰屏幕。
+2. **`(uint16_t)(dsLED << 8)`**
+   一句话口诀：**“先把灯全灭防残影 -> 移位点亮对应的灯 -> 开锁存器 -> 关锁存器”**。`dsLED` 的 8 位对应 `LD1`~`LD8`，左移 8 位刚好对齐硬件引脚 `PC8`~`PC15`，交给 `HAL_GPIO_WritePin(..., GPIO_PIN_RESET)` 把对应位拉低点亮。
 3. **两句 `PD2` 写操作**
    先 `SET` 后 `RESET`，在硬件上制造了一个干净的锁存更新脉冲，写完之后 `PD2` 立刻回到低电平锁定状态。
 
@@ -125,8 +124,8 @@ while (1)
 
 ## 常见错误与调试方法
 
-- **现象 1：下载完成后所有 LED 一起微亮或全亮，调用 `LED_Disp(0x00U)` 没熄灭。**
-  - **排查方法**：1）检查 CubeMX 里有没有漏配 `PD2` 为 `GPIO_Output`；2）检查 `Clock Configuration` 里的 HSE 输入晶振是不是错填成了 8MHz（应为 **24MHz**）；3）确认 `main()` 进入循环前有调用 `LED_Disp(0x00U);`。
+- **现象 1：下载完成后所有 LED 一起微亮或全亮，调用 `LED_Disp(0x00)` 没熄灭。**
+  - **排查方法**：1）检查 CubeMX 里有没有漏配 `PD2` 为 `GPIO_Output`；2）检查 `Clock Configuration` 里的 HSE 输入晶振是不是错填成了 8MHz（应为 **24MHz**）；3）确认 `main()` 进入循环前有调用 `LED_Disp(0x00);`。
 - **现象 2：单独烧录没问题，加上 LCD 后 LED 跟着屏幕闪。**
   - **排查方法**：确认是不是手写操作了 `PD2` 忘了拉低，或者官方 `lcd.c` 内部操作结束后没有还原锁存状态——记住：**永远只通过 `LED_Disp()` 统一修改灯，且 `LED_Disp()` 最后一行一定是 `PD2 = RESET`**。
 

@@ -10,13 +10,13 @@
 #include "bsp_pwm_ic.h"
 #include <stdio.h>
 
-static float    s_r37_volt = 0.0f;
-static uint32_t s_pwm_freq = 2000UL;
-static uint8_t  s_pwm_duty = 50U;
-static uint32_t s_meas_freq = 0UL;
-static uint32_t s_adc_tick = 0U;
-static uint32_t s_lcd_tick = 0U;
-static char     s_lcd_buf[32];
+static float    r37_volt = 0.0f;
+static uint32_t pwm_freq = 2000;
+static uint8_t  pwm_duty = 50;
+static uint32_t meas_freq = 0;
+static uint32_t adc_tick = 0;
+static uint32_t lcd_tick = 0;
+static char     lcd_buf[32];
 
 /* 在实际工程 main.c 中取消注释即可作为 HAL 输入捕获中断回调 */
 void stage2_ic_callback(TIM_HandleTypeDef *htim)
@@ -33,7 +33,7 @@ int stage2_main_demo(void)
     MX_TIM2_Init();
     MX_TIM3_Init();
 
-    LED_Disp(0x00U);
+    LED_Disp(0x00);
     LCD_Init();
     LCD_Clear(Black);
     LCD_SetBackColor(Black);
@@ -46,26 +46,26 @@ int stage2_main_demo(void)
     while (1)
     {
         uint32_t now = HAL_GetTick();
-        if (now - s_adc_tick >= 100U)
+        if (now - adc_tick >= 100)
         {
-            s_adc_tick = now;
-            s_r37_volt = ADC_Read_Avg(&hadc2, 4U);
+            adc_tick = now;
+            r37_volt = ADC_Read_Avg(&hadc2, 4);
             /* 线性映射：0~3.3V -> 10%~90% 占空比 */
-            s_pwm_duty = (uint8_t)(10.0f + (s_r37_volt / 3.3f) * 80.0f);
-            PWM_Set(&htim3, TIM_CHANNEL_1, s_pwm_freq, s_pwm_duty);
-            s_meas_freq = IC_Get_Freq(&g_ic_tim2, 1000U);
+            pwm_duty = (uint8_t)(10.0f + (r37_volt / 3.3f) * 80.0f);
+            PWM_Set(&htim3, TIM_CHANNEL_1, pwm_freq, pwm_duty);
+            meas_freq = IC_Get_Freq(&g_ic_tim2, 1000);
         }
 
-        if (now - s_lcd_tick >= 100U)
+        if (now - lcd_tick >= 100)
         {
-            s_lcd_tick = now;
+            lcd_tick = now;
             LCD_DisplayStringLine(Line1, (uint8_t *)"   ADC-PWM-IC LOOP  ");
-            sprintf(s_lcd_buf, "  V_R37: %.2f V     ", (double)s_r37_volt);
-            LCD_DisplayStringLine(Line3, (uint8_t *)s_lcd_buf);
-            sprintf(s_lcd_buf, "  Duty : %u %%       ", (unsigned int)s_pwm_duty);
-            LCD_DisplayStringLine(Line4, (uint8_t *)s_lcd_buf);
-            sprintf(s_lcd_buf, "  Freq : %lu Hz     ", (unsigned long)s_meas_freq);
-            LCD_DisplayStringLine(Line5, (uint8_t *)s_lcd_buf);
+            sprintf(lcd_buf, "  V_R37: %.2f V     ", (double)r37_volt);
+            LCD_DisplayStringLine(Line3, (uint8_t *)lcd_buf);
+            sprintf(lcd_buf, "  Duty : %u %%       ", pwm_duty);
+            LCD_DisplayStringLine(Line4, (uint8_t *)lcd_buf);
+            sprintf(lcd_buf, "  Freq : %lu Hz     ", (unsigned long)meas_freq);
+            LCD_DisplayStringLine(Line5, (uint8_t *)lcd_buf);
         }
     }
 }

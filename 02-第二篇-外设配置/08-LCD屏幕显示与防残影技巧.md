@@ -61,7 +61,7 @@ CT117E-M4 搭载 2.4 寸 320×240 横屏 TFT-LCD，官方资源包已经帮我�
 
 ```c
 /* 代码片段 1：main.c 初始化顺序（USER CODE BEGIN 2） */
-LED_Disp(0x00U);         /* 先锁存灭掉所有 LED */
+LED_Disp(0x00);          /* 先锁存灭掉所有 LED */
 LCD_Init();              /* 初始化 LCD 控制器 */
 LCD_Clear(Black);        /* 清成纯黑底色 */
 LCD_SetBackColor(Black); /* 文字背景色设为黑 */
@@ -86,12 +86,12 @@ void LCD_Task(void)
     {
         LCD_DisplayStringLine(Line1, (uint8_t *)"        PARA        ");
 
-        if (edit_idx == 0U) LCD_SetBackColor(Green);
+        if (edit_idx == 0) LCD_SetBackColor(Green);
         sprintf(s_lcd_buf, "     PH=%d          ", edit_ph);
         LCD_DisplayStringLine(Line3, (uint8_t *)s_lcd_buf);
         LCD_SetBackColor(Black); /* 用完立刻恢复默认黑底，防止污染下一行 */
 
-        if (edit_idx == 1U) LCD_SetBackColor(Green);
+        if (edit_idx == 1) LCD_SetBackColor(Green);
         sprintf(s_lcd_buf, "     DS=%d          ", edit_ds);
         LCD_DisplayStringLine(Line4, (uint8_t *)s_lcd_buf);
         LCD_SetBackColor(Black);
@@ -103,7 +103,7 @@ void LCD_Task(void)
 
 1. **`(uint8_t *)s_lcd_buf` 强转**：官方 `LCD_DisplayStringLine` 的第二个参数签名是 `uint8_t *`，而标准 `sprintf` 用 `char *`，强转成 `(uint8_t *)` 可以消除 Keil 编译器的指针符号性警告。
 2. **为什么切屏清屏要放在 `Key_Task()` 按键切界面那一刻，而不是放在 `LCD_Task()` 里？** 因为按键事件只发生一瞬间，放进去保证绝对只清屏 1 次；如果放在 `LCD_Task()` 里忘了清标志，就会变成 100ms 清一次屏，闪到怀疑人生。
-3. **验证官方 `lcd.c` 与 LED 是否打架**：如果官方 `lcd.c` 里没有动 `PD2`（正常官方库里只动 `GPIOC` 和 LCD 控制脚），只要你在 `LCD_Init()` 前调用一次 `LED_Disp(0x00U)` 确保 `PD2` 为低电平，后续刷屏就完全不会影响 LED。如果发现刷屏时灯微亮，排查 `lcd.c` 是否有老旧版本误操作了 `PD2` 或 CubeMX 里忘了把 `PD2` 初始设为 Low。
+3. **验证官方 `lcd.c` 与 LED 是否打架**：如果官方 `lcd.c` 里没有动 `PD2`（正常官方库里只动 `GPIOC` 和 LCD 控制脚），只要你在 `LCD_Init()` 前调用一次 `LED_Disp(0x00)` 确保 `PD2` 为低电平，后续刷屏就完全不会影响 LED。如果发现刷屏时灯微亮，排查 `lcd.c` 是否有老旧版本误操作了 `PD2` 或 CubeMX 里忘了把 `PD2` 初始设为 Low。
 
 ## 竞赛应用场景
 

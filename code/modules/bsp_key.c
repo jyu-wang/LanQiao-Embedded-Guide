@@ -1,78 +1,61 @@
 #include "bsp_key.h"
 
-static uint8_t Key_ReadRaw(void)
+#define B1 (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_0) == GPIO_PIN_RESET)
+#define B2 (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_1) == GPIO_PIN_RESET)
+#define B3 (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_2) == GPIO_PIN_RESET)
+#define B4 (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0) == GPIO_PIN_RESET)
+
+static uint8_t Key_Read(void)
 {
-    if (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_0) == GPIO_PIN_RESET) return 1U;
-    if (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_1) == GPIO_PIN_RESET) return 2U;
-    if (HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_2) == GPIO_PIN_RESET) return 3U;
-    if (HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0) == GPIO_PIN_RESET) return 4U;
-    return 0U;
+    if (B3 && B4) return 34; /* 组合键优先判断 */
+    if (B1) return 1;
+    if (B2) return 2;
+    if (B3) return 3;
+    if (B4) return 4;
+    return 0;
 }
 
-Key_Event_t Key_Scan_Task(uint16_t long_ticks)
+uint8_t Key_Scan(void)
 {
-    static uint8_t  key_state = 0U;
-    static uint8_t  key_id = 0U;
-    static uint16_t hold_cnt = 0U;
-    static uint8_t  long_fired = 0U;
+    static uint8_t  state = 0;
+    static uint8_t  key_num = 0;
+    static uint32_t tick_start = 0;
+    static uint8_t  long_flag = 0;
 
-    uint8_t raw = Key_ReadRaw();
-    Key_Event_t evt = KEY_NONE;
+    uint8_t key_now = Key_Read();
+    uint8_t press = (key_now != 0);
 
-    switch (key_state)
+    if (state == 0 && press)
     {
-        case 0U: /* 空闲等待按下 */
-            if (raw != 0U)
-            {
-                key_id = raw;
-                hold_cnt = 0U;
-                long_fired = 0U;
-                key_state = 1U;
-            }
-            break;
-
-        case 1U: /* 消抖确认：连续两拍（10ms后）仍按下才算真实按下 */
-            if (raw == key_id)
-            {
-                key_state = 2U;
-            }
-            else
-            {
-                key_state = 0U;
-            }
-            break;
-
-        case 2U: /* 持续按下计时与松手判定 */
-            if (raw == key_id)
-            {
-                if (hold_cnt < 0xFFFFU)
-                {
-                    hold_cnt++;
-                }
-                if ((long_ticks > 0U) && (!long_fired) && (hold_cnt >= long_ticks))
-                {
-                    long_fired = 1U;
-                    evt = (Key_Event_t)(KEY_B1_LONG + (key_id - 1U));
-                }
-            }
-            else
-            {
-                /* 松手时若尚未触发过长按，则判定为一次短按 */
-                if (!long_fired)
-                {
-                    evt = (Key_Event_t)(KEY_B1_SHORT + (key_id - 1U));
-                }
-                key_state = 0U;
-                key_id = 0U;
-                hold_cnt = 0U;
-                long_fired = 0U;
-            }
-            break;
-
-        default:
-            key_state = 0U;
-            break;
+        state = 1;                  /* 第 1 次检测到按下，等 10ms 消抖 */
+    }
+    else if (state == 1 && press)
+    {
+        state = 2;                  /* 10ms 后仍按下，确认按键有效 */
+        key_num = key_now;
+        tick_start = HAL_GetTick();
+        long_flag = 0;
+    }
+    else if (state == 1 && !press)
+    {
+        state = 0;                  /* 抖动，退回空闲 */
+    }
+    else if (state == 2 && press)
+    {
+        if (HAL_GetTick() - tick_start >= 1000)
+        {
+            long_flag = 1;          /* 按住超过 1 秒记为长按 */
+        }
+    }
+    else if (state == 2 && !press)
+    {
+        state = 0;                  /* 松手后再返回键值，一次按键只返回一次 */
+        if (long_flag)
+        {
+            return (key_num == 34) ? 34 : (uint8_t)(key_num + 10);
+        }
+        return (key_num == 34) ? 0 : key_num;
     }
 
-    return evt;
+    return 0;
 }
