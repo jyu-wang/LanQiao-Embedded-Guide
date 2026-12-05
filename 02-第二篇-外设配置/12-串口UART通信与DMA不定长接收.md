@@ -2,149 +2,149 @@
 
 ## 本章学习目标
 
-1. 完成板载虚拟串口 **`USART1` (`PA9` TX / `PA10` RX，常用波特率 `9600`)** 的 CubeMX 配置与 `printf` 重定向。
-2. 理解为什么省赛/国赛中“只判断 `\r\n` 换行符”非常危险，彻底淘汰对换行符的依赖。
-3. 掌握全书统一的 [`bsp_uart_dma.h`](../code/modules/bsp_uart_dma.h) / [`bsp_uart_dma.c`](../code/modules/bsp_uart_dma.c) 模块：**DMA 循环后台接收 + `__HAL_DMA_GET_COUNTER` 20ms 长度稳定判帧 + `AbortReceive` 清理三连**。
+1. 记住**唯一入门配置**：`USART1` 引脚锁定 **`PA9 / PA10`**、常用波特率 **`9600`**、开启 **`USART1_RX` DMA `Circular`** 并勾选 Keil **`Use MicroLIB`**。
+2. 掌握发送（`fputc` 重定向 `printf`）与接收（**DMA 长度稳定 20ms 判帧 + 重启 DMA**）这套不依赖 `\r\n` 换行符的考场标准写法。
+3. 了解 `115200` / `Normal` DMA 与单字节中断 `HAL_UART_Receive_IT` 的切换方式。
 
 ## 前置知识
 
-- [第 2 章：开发环境搭建与 CubeMX 初体验](../01-第一篇-零基础入门/02-开发环境搭建与CubeMX初体验.md)（记得 Keil 勾选 `Use MicroLIB`）
+- [第 2 章：开发环境搭建与 CubeMX 初体验](../01-第一篇-零基础入门/02-开发环境搭建与CubeMX初体验.md)（勾选 `Use MicroLIB`）
 - [第 3 章：嵌入式必备 C 语言基础](../01-第一篇-零基础入门/03-嵌入式必备C语言基础.md)
 
 ## 为什么比赛需要这个知识
 
-串口在省赛偶尔考，在**国赛则是几乎 100% 必考的核心大头**！
-很多同学平时用自己的串口调试助手习惯勾选“发送新行”，在代码里写死 `if (strstr(rx_buf, "\n") != NULL)` 才去解析命令。结果一上国赛评测系统，评测机直接发送不带换行的 `?`、`#`、`[1]`、`(230,0)`、`SET:A35#`——串口明明收到字节了，程序却傻傻等不到 `\n`，整道题的串口分直接归零！
+国赛串口题几乎 100% 必考，而评测机发送指令（如 `?`、`#`、`[1]`、`SET:A35#`）时**经常不带 `\r\n` 换行符**！如果死等 `\n` 才解析，评测时明明收到数据却毫无响应。采用“DMA 长度连续 20ms 不变即判收完一帧”，无论发不发换行都能 100% 稳健触发。
 
 ## 核心概念讲解
 
-### 1. 发送靠 `printf` 重定向，接收靠 DMA 后台自动搬运
+### 发送靠 `printf`，接收靠 DMA 20ms 长度稳定法
 
-- **发送**：只要重定向标准库的 `fputc()` 并勾选 Keil `Use MicroLIB`，后面想发任何回复只需要一行 `printf("OK\r\n");` 或 `printf("(%d,%d)", x, y);`，比手拼 `HAL_UART_Transmit` 缓冲方便十倍。
-- **接收为什么选 DMA 长度稳定法？**
-  - 单字节中断（`HAL_UART_Receive_IT`）：每收 1 个字节进一次中断，自己写下标拼字符串，同样面临不知道一帧什么时候结束的问题。
-  - **DMA 长度稳定判帧**：开一条 DMA 通道在后台把串口收到的字节默默搬进 `rx_dma[100]`。主循环每轮看一眼已收到多少字节（`100 - __HAL_DMA_GET_COUNTER`），只要长度在变化说明还在发；**只要收到过数据且连续 20ms 长度不再变化**，就说明发送方这一句话发完了！
+- **发送**：只要重定向 `fputc()` 并勾选 Keil `Use MicroLIB`，后面发送任意回复只需要一行 `printf("OK\r\n");` 或 `printf("(%d,%d)", x, y);`。
+- **接收原理**：打开 DMA 后台自动往 `rx_buf[100]` 搬数据，主循环每轮读一次 `__HAL_DMA_GET_COUNTER` 算出当前已收字节数 `len`：
+  - `len` 还在变 -> 说明电脑还在发，记下 `stable_tick = HAL_GetTick();` 继续等；
+  - `len > 0` 且连续 **`20ms`** 不再变化 -> 说明这一句话彻底发完了！立刻补 `\0`、交给 `UART_Parse()` 处理，然后重启 DMA 准备下一句。
 
-```text
-UART_DMA_Start() ──> DMA 自动往 s_rx_dma[] 搬字节
-                          │
-主循环每轮调用 UART_DMA_PollFrame()：
-  ├── len = 100 - __HAL_DMA_GET_COUNTER(huart1.hdmarx)
-  ├── len != s_last_len ? ──是──> s_last_len = len; s_stable_tick = HAL_GetTick(); (等它发完)
-  └── len > 0 且稳定 >= 20ms ? ──是──> 拷贝加 '\0' -> 去末尾空白 -> UART_DMA_Restart() -> 返回 1 交给业务解析！
-```
+## CubeMX 配置步骤（唯一入门示例：`USART1` + `DMA Circular`）
 
-### 2. 必须背牢的“重启三连”
+仓库里全部带串口的真题（第 13/15/16 届国赛）和起步模板（`code/template/`）统一使用这套唯一标准：
 
-处理完一帧命令后，如果不强行打断并复位 DMA，DMA 指针会一直往后跑，新旧命令混在一起。每次取走一帧，必须执行清理三连：
-1. `HAL_UART_AbortReceive(&huart1);`（停止当前接收任务）
-2. `memset(s_rx_dma, 0, sizeof(s_rx_dma));`（清空旧数据）
-3. `HAL_UART_Receive_DMA(&huart1, s_rx_dma, UART_RX_BUF_SIZE);`（从头重开 DMA）
+1. `Connectivity -> USART1`：`Mode` 选择 **`Asynchronous`**。
+2. **核对右下芯片引脚图（关键！）**：确认 TX 为 **`PA9`**、RX 为 **`PA10`**（CubeMX 有时会默认配到 `PC4`/`PC5`，务必手动点回 `PA9`/`PA10`，板上 DAP-Link 只接在这两个脚！）。
+3. `Parameter Settings`：`Baud Rate` = **`9600`**，`Word Length` = `8 Bits`，`Parity` = `None`，`Stop Bits` = `1`。
+4. `DMA Settings`：点击 `Add` 添加 **`USART1_RX`**，将 `Mode` 改为 **`Circular`**（配合下面代码每次读完手动重启，不丢帧也不溢出）。
+5. **Keil 勾选**：打开 `Options for Target -> Target`，勾选 **`Use MicroLIB`**。
 
-## CubeMX 配置步骤
+## 最小可运行代码与示例（唯一入门示例：第 15 届国赛实战写法）
 
-1. **USART1 基本配置**：
-   - `Connectivity -> USART1` -> `Mode` 选择 **`Asynchronous`**（异步串口）。
-   - 核对右下芯片引脚图：TX 是否为 **`PA9`**，RX 是否为 **`PA10`**（⚠️若 CubeMX 默认配到了 `PC4`/`PC5` 等其他引脚，必须手动改回 `PA9`/`PA10`，因为板上 DAP-Link 虚拟串口只连在 `PA9`/`PA10`！）。
-   - `Parameter Settings`：`Baud Rate` 设为题目要求（最常用 **`9600`** Bits/s，偶尔 `115200`），`Word Length = 8 Bits`，`Parity = None`，`Stop Bits = 1`。
-2. **开启 DMA 接收**：
-   - 进入 `USART1 -> DMA Settings` -> 点击 `Add` -> 选择 **`USART1_RX`**。
-   - `Mode` 选 **`Normal`** 或 **`Circular`**（配合 `UART_DMA_Restart()` 每次收完自动重启，两种都稳；推荐 `Circular` 并确保 `UART_RX_BUF_SIZE` 大于最长指令，如 `100`）。
-   - 保持 `DMA` 全局中断（CubeMX 添加 DMA 后自动勾选）开启，不强制要求开 `USART1 global interrupt`（纯轮询 DMA 计数值即可，若同时需备用中断可勾选）。
-3. **Keil 必检**：打开 Keil `Options for Target -> Target` 勾选 **`Use MicroLIB`**。
-
-## 最小可运行代码与示例
-
-本模块完整代码对应 [`code/modules/bsp_uart_dma.h`](../code/modules/bsp_uart_dma.h) 与 [`code/modules/bsp_uart_dma.c`](../code/modules/bsp_uart_dma.c)：
+下面直接采用作者 `final-15`（第 15 届国赛 `Core/Src/main.c`）真实跑通的简洁代码（若想直接引入模块化文件，也可用现成的 [`code/modules/bsp_uart_dma.c`](../code/modules/bsp_uart_dma.c)）：
 
 ```c
-/* 代码片段 1：main.c 中重定向 printf（USER CODE BEGIN 0） */
+/* 代码片段 1：main.c USER CODE BEGIN 0 中重定向 printf */
 #include <stdio.h>
+#include <string.h>
+
+#define RX_SIZE 100
+char rx_buf[RX_SIZE];
 
 int fputc(int ch, FILE *f)
 {
-    (void)f;
-    HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1U, HAL_MAX_DELAY);
+    HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1, HAL_MAX_DELAY);
     return ch;
 }
-```
 
-```c
-/* 完整模块关键代码：code/modules/bsp_uart_dma.c 节选 */
-uint8_t UART_DMA_PollFrame(char *out_cmd, size_t max_len)
+void UART_Restart_DMA(void)
 {
-    uint16_t rem = __HAL_DMA_GET_COUNTER(huart1.hdmarx);
-    uint16_t len = (rem <= UART_RX_BUF_SIZE) ? (uint16_t)(UART_RX_BUF_SIZE - rem) : 0U;
+    HAL_UART_AbortReceive(&huart1);
+    memset(rx_buf, 0, RX_SIZE);
+    HAL_UART_Receive_DMA(&huart1, (uint8_t *)rx_buf, RX_SIZE);
+}
 
-    if (len != s_last_len)
+void UART_ClearEnd(char *s)
+{
+    int len = strlen(s);
+    while (len > 0 && (s[len - 1] == '\r' || s[len - 1] == '\n' || s[len - 1] == ' '))
     {
-        s_last_len = len;
-        s_stable_tick = HAL_GetTick();
-        return 0U;
+        s[len - 1] = '\0';
+        len--;
     }
-
-    if ((len > 0U) && ((HAL_GetTick() - s_stable_tick) >= 20U))
-    {
-        size_t copy_len = (len < (max_len - 1U)) ? (size_t)len : (max_len - 1U);
-        memcpy(out_cmd, s_rx_dma, copy_len);
-        out_cmd[copy_len] = '\0';
-        UART_Trim(out_cmd);
-        UART_DMA_Restart();
-        return (out_cmd[0] != '\0') ? 1U : 0U;
-    }
-
-    return 0U;
 }
 ```
 
 ```c
-/* 代码片段 2：main.c 初始化与主循环用法 */
-UART_DMA_Start();
-printf("System Ready\r\n");
+/* 代码片段 2：USER CODE BEGIN 2 开启首次接收；主循环里每轮调用 UART_Task() */
+HAL_UART_Receive_DMA(&huart1, (uint8_t *)rx_buf, RX_SIZE);
 
-while (1)
+void UART_Task(void)
 {
-    char cmd[UART_RX_BUF_SIZE];
-    if (UART_DMA_PollFrame(cmd, sizeof(cmd)))
+    static uint16_t last_len = 0;
+    static uint32_t stable_tick = 0;
+
+    uint16_t len = RX_SIZE - __HAL_DMA_GET_COUNTER(huart1.hdmarx);
+
+    if (len != last_len)
     {
-        /* 在这里根据 cmd 字符串做 strcmp / sscanf / strtol 分流 */
-        if (strcmp(cmd, "?") == 0) printf("OK\r\n");
-        else                        printf("ERROR\r\n");
+        last_len = len;
+        stable_tick = HAL_GetTick();
+        return;
+    }
+
+    if (len > 0 && HAL_GetTick() - stable_tick >= 20)
+    {
+        if (len >= RX_SIZE) len = RX_SIZE - 1;
+        rx_buf[len] = '\0';
+        UART_ClearEnd(rx_buf);
+
+        /* 在这里写命令分流，比如： */
+        if (strcmp(rx_buf, "?") == 0) printf("OK\r\n");
+        else                           printf("ERROR\r\n");
+
+        UART_Restart_DMA();
+        last_len = 0;
+        stable_tick = HAL_GetTick();
     }
 }
 ```
+
+## 其他配置方案（按题面拓展）
+
+### 方案 A：切换波特率或 DMA `Normal` 模式
+- 若题目明确要求波特率 **`115200`**：仅需在 CubeMX `USART1 -> Parameter Settings -> Baud Rate` 改为 `115200`，代码一行也不用改（20ms 判帧依然适用）。
+- 若 DMA 配为 `Normal`（单次接收）：由于上面 `UART_Restart_DMA()` 在每帧解析完都会先 `AbortReceive` 再重新调用 `HAL_UART_Receive_DMA`，因此 `Normal` 和 `Circular` 两种模式在这套代码下都能正常工作。
+
+### 方案 B：只用串口单字节中断（`HAL_UART_Receive_IT`）
+如果某个轻量练习不想开 DMA，也可勾选 `USART1 global interrupt`，初始化调用 `HAL_UART_Receive_IT(&huart1, &rx_byte, 1)`，在 `HAL_UART_RxCpltCallback` 中把 `rx_byte` 逐个塞进数组，同样配一个 20ms 超时或结束符触发解析并重新 `Receive_IT`。不过正式比赛统一推荐 DMA 入门例，写法更干净、不频繁打断主循环。
 
 ## 关键代码逐步拆解
 
-1. **`len = UART_RX_BUF_SIZE - __HAL_DMA_GET_COUNTER(huart1.hdmarx);`**：DMA 计数寄存器是**递减**的——初始填 100，每收到 1 个字节减 1；所以“总数减去剩余数”刚好就是当前已经收到多少字节。
-2. **`UART_Trim(out_cmd);`**：不管电脑发送端带不带 `\r\n` 或末尾空格，在交给业务解析前统一裁剪掉末尾的 `\r`、`\n` 和 `' '`。这样后续用 `strcmp(cmd, "?") == 0` 时，无论是带换行还是不带换行都能百分百精确匹配！
-3. **20ms 判帧时长够不够？** 在常见 `9600bps` 波特率下，传输 1 个字节大约耗时 1ms，连续发送的一帧命令字节间隔远小于 5ms，20ms 空白足以稳健判出帧尾，同时不会明显拖慢主循环。
+1. **`RX_SIZE - __HAL_DMA_GET_COUNTER(huart1.hdmarx)`**：DMA 剩余计数器是倒数的，初值 `100`，每收到 1 字节减 1，相减即得已接收字节数。
+2. **`UART_ClearEnd(rx_buf)`**：顺手删掉末尾可能自带的 `\r`、`\n`、空格，保证 `strcmp(rx_buf, "?") == 0` 在电脑勾选或取消“发送新行”时都完全一致。
+3. **`HAL_UART_AbortReceive(&huart1)`**：在清空 `rx_buf` 前停掉正在进行的 DMA 接收，再从头开启，彻底杜绝新旧指令拼接污染。
 
 ## 竞赛应用场景
 
-- **第 13 届国赛**：支持 `X`、`Y`、`PA1`、`PA4`、`PA5`、`#` 等多种不定长短命令查询。
-- **第 15 届国赛**：`?`、`#`、`[1]`、`{x,y}`、`(x1,y1,x2,y2,...)` 无换行多命令协议。
-- **第 16 届国赛**：`?`、`SET:...`、`TIME:...`、`DATE:...`、`PA6:freq:duty%:sec` 等复杂指令解析与非法命令回复 `ERROR`。
+- **第 13 届国赛**：`X`、`Y`、`PA1`、`PA4`、`PA5`、`#` 多长度查询命令。
+- **第 15 届国赛**：`?`、`#`、`[1..4]`、`{x,y}`、`(x1,y1,...)` 无换行多指令协议。
+- **第 16 届国赛**：`?`、`SET:`、`TIME:`、`DATE:`、`PA6:...` 全协议。
 
 ## 常见错误与调试方法
 
 - **现象 1：程序烧进去后 `printf` 卡死不动。**
-  - **排查方法**：Keil 的 `Target` 选项卡忘了勾选 **`Use MicroLIB`**！
-- **现象 2：串口助手连上了对应 COM 口，但既收不到打印也收不到指令。**
-  - **排查方法**：1）99% 的新手在 CubeMX 打开 `USART1` 后没检查引脚，CubeMX 默认把 STM32G431 的 `USART1` 分配给了 `PC4`/`PC5` 而不是板载 DAP-Link 连接的 **`PA9`/`PA10`**！2）核对波特率（9600 vs 115200）是否和串口助手一致。
-- **现象 3：收到的第一条命令正常，第二条命令开始粘包或完全没反应。**
-  - **排查方法**：检查是否调用了 `UART_DMA_Restart()`，且 `MX_DMA_Init()` 在 `MX_USART1_UART_Init()` 之前执行（CubeMX 正常会自动保证顺序，别自己手动调换）。
+  - **排查方法**：Keil `Target` 选项卡忘了勾选 **`Use MicroLIB`**！
+- **现象 2：串口助手连了对应 COM 口，既收不到也不回。**
+  - **排查方法**：99% 是 CubeMX 开 `USART1` 后引脚默认落在了 `PC4/PC5`，必须改回 **`PA9` (TX) / `PA10` (RX)**。
+- **现象 3：第一条命令有效，第二条粘包或失灵。**
+  - **排查方法**：检查是否遗漏 `UART_Restart_DMA()` 及 `last_len = 0;`，且确保 `MX_DMA_Init()` 在 `MX_USART1_UART_Init()` 之前（CubeMX 默认顺序即可）。
 
 ## 独立练习任务
 
-1. 把 `bsp_uart_dma.h/.c` 加入你的工程，配置 `USART1` (`PA9`/`PA10`, `9600`) 与 DMA RX，在电脑打开串口助手，实现发送 `"?"` 回复 `"OK\r\n"`、发送 `"LED:1"` 点亮 LD1、发送 `"LED:0"` 熄灭 LD1、发送其他任何字符回复 `"ERROR\r\n"`。
-2. 故意取消勾选串口助手的“发送新行（`\r\n`）”，再次测试上面的命令是否依然能够立即响应！
+1. 按“唯一入门示例”配置 `USART1 (PA9/PA10, 9600)` + `USART1_RX` DMA `Circular`，勾选 `Use MicroLIB`，测试串口助手发 `"?"` 回 `"OK\r\n"`、发其他内容回 `"ERROR\r\n"`。
+2. 取消勾选串口助手“发送新行”，确认命令依然能稳定在 20ms 后立刻响应。
 3. （并行客观题热身）刷完 [附录 A6](../05-附录与速查/A6-历届省赛客观题真题解析-13至16届.md) 中“第 14 届省赛客观题”10 道题。
 
 ## 本章过关标准
 
-- 养成配置 `USART1` 时立刻核对 **`PA9`/`PA10` + `9600` + `Use MicroLIB`** 的习惯。
-- 彻底理解并能手写出“DMA 剩余计数判帧 + 裁剪尾空白 + `AbortReceive` 清理三连”的无换行接收框架。
+- 记住 `USART1` 三必检：`PA9/PA10`、`9600`、`Use MicroLIB`。
+- 能写出不依赖 `\n` 的 `UART_Task()` 20ms 稳定判帧 + `UART_Restart_DMA()` 清理流程。
 
 ---
 

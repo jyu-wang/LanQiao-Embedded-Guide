@@ -7,7 +7,7 @@
 
 #include "main.h"
 
-#define UART_RX_BUF_SIZE 100U
+#define UART_RX_BUF_SIZE 100
 
 /**
  * @brief  初始化并启动 USART1 DMA 接收

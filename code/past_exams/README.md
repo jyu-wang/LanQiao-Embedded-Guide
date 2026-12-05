@@ -43,7 +43,7 @@
 
 ## 验证状态与版权边界说明
 
-- **编译验证记录**：上述 7 套工程在上传整理前均于作者 Windows Keil MDK 5（ARM Compiler V5）原工程目录内留有完整构建日志，全部实现 `0 Error(s)`（前 6 套为 `0 Warning(s)`；`17th-provincial` 原日志中的 4 条 `last line of file ends without a newline` 警告已在 `v2.3.0` 为 `led.h`/`led.c`/`key.h`/`key.c` 补齐末尾换行符，未改变代码逻辑）。本次纳入仓库时移除了 `Drivers/` 与构建产物，对原先使用 GBK/GB18030 编码及个别乱码注释（`lcd.c` 与 `15th-national/Core/Src/main.c` 节标题注释）的文件统一规范为完整 UTF-8；在当前 macOS 环境未重新运行 Keil 链接或上电烧录。
+- **编译验证记录与时钟说明**：上述 7 套工程在上传整理前均于作者 Windows Keil MDK 5（ARM Compiler V5）原工程目录内留有完整构建日志，全部实现 `0 Error(s)`（前 6 套为 `0 Warning(s)`；`17th-provincial` 原日志中的 4 条 `last line of file ends without a newline` 警告已在 `v2.3.0` 为 `led.h`/`led.c`/`key.h`/`key.c` 补齐末尾换行符，未改变代码逻辑）。**关于时钟源的统一说明**：CT117E-M4 V1.2 板载外部晶振为 `24 MHz`（正式考场推荐选用 HSE `24 MHz -> 80 MHz`），而这 7 套真题原 `.ioc` 均实际配置为内部 `HSI 16 MHz -> 80 MHz`（文件内 `HSE_VALUE=8000000` 是 CubeMX 未开启外部晶振时的默认残留值），系统主频同样是 `80 MHz`，所有定时器分频与波特率完全正常。本次纳入仓库时移除了 `Drivers/` 与构建产物，对原先使用 GBK/GB18030 编码及个别乱码注释（`lcd.c` 与 `15th-national/Core/Src/main.c` 节标题注释）的文件统一规范为完整 UTF-8；在当前 macOS 环境未重新运行 Keil 链接或上电烧录。
 - **版权与授权边界**：
   - 作者独立编写的应用层与板级业务代码（如 `main.c`、`key.c`/`key.h`、`led.c`/`led.h`）按本仓库 [MIT License](../../LICENSE-CODE) 开源；
   - STM32CubeMX 自动生成的外设初始化框架与启动文件保留 STMicroelectronics 原文件版权声明；

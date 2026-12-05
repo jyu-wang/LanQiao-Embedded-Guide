@@ -89,7 +89,7 @@ int main(void)
 ## 关键代码逐步拆解
 
 - **`USER CODE BEGIN ...` / `USER CODE END ...` 铁律**：比赛做到一半如果突然发现需要补开一个定时器或 ADC，你需要回到 CubeMX 勾选外设并再次点击 `GENERATE CODE`。**写在 `BEGIN` 和 `END` 之间的所有代码都会被 CubeMX 完整保留；写在区间外面的代码会被无情清空！** 这是新手重生成工程后代码“神秘消失”的头号原因。
-- **`HAL_Init()` 与 `SystemClock_Config()`**：这两句是 HAL 库硬件抽象层与 80MHz 系统时钟树的地基，千万不要删改它们的调用顺序。
+- **`HAL_Init()` 与 `SystemClock_Config()`**：这两句是 HAL 库硬件抽象层与 `80 MHz` 系统时钟树的地基，千万不要删改它们的调用顺序。顺便说明：CT117E-M4 V1.2 板载外部晶振为 **`24 MHz`**，考场推荐用 `HSE 24 MHz -> PLL 80 MHz`；而仓库收录的 `code/template/` 与 7 套历史真题 `.ioc` 原工程采用了 `HSI 16 MHz -> PLL 80 MHz`（`.ioc` 内 `HSE_VALUE=8000000` 为未启用 HSE 时的默认残留参数），两种配法主频同为 `80 MHz`，后续外设公式完全通用。
 
 ## 竞赛应用场景
 

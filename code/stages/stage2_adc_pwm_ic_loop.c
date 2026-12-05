@@ -39,7 +39,7 @@ int stage2_main_demo(void)
     LCD_SetBackColor(Black);
     LCD_SetTextColor(White);
 
-    /* TIM3_CH1(PA6/PB4) 输出 PWM，TIM2_CH1(PA15) 开启输入捕获中断 */
+    /* PA6 (TIM3_CH1) 输出 PWM，PA15 (TIM2_CH1) 开启输入捕获中断 */
     HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
     HAL_TIM_IC_Start_IT(&htim2, TIM_CHANNEL_1);
 

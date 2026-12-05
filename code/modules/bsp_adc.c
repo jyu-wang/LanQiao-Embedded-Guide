@@ -2,10 +2,10 @@
 
 float ADC_Read_Voltage(ADC_HandleTypeDef *hadc)
 {
-    uint32_t raw = 0U;
+    uint32_t raw = 0;
 
     HAL_ADC_Start(hadc);
-    if (HAL_ADC_PollForConversion(hadc, 10U) == HAL_OK)
+    if (HAL_ADC_PollForConversion(hadc, 10) == HAL_OK)
     {
         raw = HAL_ADC_GetValue(hadc);
     }
@@ -19,8 +19,8 @@ float ADC_Read_Avg(ADC_HandleTypeDef *hadc, uint8_t times)
     float sum = 0.0f;
     uint8_t i;
 
-    if (times == 0U) return 0.0f;
-    for (i = 0U; i < times; i++)
+    if (times == 0) return 0.0f;
+    for (i = 0; i < times; i++)
     {
         sum += ADC_Read_Voltage(hadc);
     }
@@ -36,7 +36,7 @@ float ADC_Read_Channel(ADC_HandleTypeDef *hadc, uint32_t channel)
     sConfig.SamplingTime = ADC_SAMPLETIME_24CYCLES_5;
     sConfig.SingleDiff   = ADC_SINGLE_ENDED;
     sConfig.OffsetNumber = ADC_OFFSET_NONE;
-    sConfig.Offset       = 0U;
+    sConfig.Offset       = 0;
 
     HAL_ADC_ConfigChannel(hadc, &sConfig);
     return ADC_Read_Voltage(hadc);

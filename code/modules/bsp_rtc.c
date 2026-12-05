@@ -45,16 +45,16 @@ void RTC_Get_DateTime(uint8_t *year, uint8_t *month, uint8_t *date,
 
 uint8_t RTC_Time_IsValid(int h, int m, int s)
 {
-    return (h >= 0 && h <= 23 && m >= 0 && m <= 59 && s >= 0 && s <= 59) ? 1U : 0U;
+    return (h >= 0 && h <= 23 && m >= 0 && m <= 59 && s >= 0 && s <= 59) ? 1 : 0;
 }
 
 uint8_t RTC_Date_IsValid(int y, int mon, int d)
 {
-    static const uint8_t mdays[12] = {31U,28U,31U,30U,31U,30U,31U,31U,30U,31U,30U,31U};
+    static const uint8_t mdays[12] = {31,28,31,30,31,30,31,31,30,31,30,31};
     uint8_t max_d;
 
-    if (y < 0 || y > 99 || mon < 1 || mon > 12 || d < 1) return 0U;
+    if (y < 0 || y > 99 || mon < 1 || mon > 12 || d < 1) return 0;
     max_d = mdays[mon - 1];
-    if (mon == 2 && ((2000 + y) % 4 == 0)) max_d = 29U;
-    return (d <= (int)max_d) ? 1U : 0U;
+    if (mon == 2 && ((2000 + y) % 4 == 0)) max_d = 29;
+    return (d <= (int)max_d) ? 1 : 0;
 }
