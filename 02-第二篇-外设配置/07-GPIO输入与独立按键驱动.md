@@ -36,6 +36,10 @@
 > **长短按不冲突的黄金原则：要区分长短按的键，必须在“松手时”才返回键值！**
 > 这样就算题目要求“短按 `B4` 改参数，长按 `B4` 锁住状态”，只要你按住不放，短按绝不会被提前误触发；等手真正松开的一瞬间，根据按住时间是否超过 1 秒一次性返回 `4` 或 `14`。
 
+![独立按键 10ms 四态非阻塞状态机](../assets/ch07-key/key-fsm-debounce.png)
+
+> 图解要点：日常做题若只用短按或抬手判定，记住左侧流程即可；若题目明确要求“按住满 800ms / 1s 立刻生效不等松手”，则采用状态 3（`WAIT_UP`）锁住连发。
+
 ### 2. 上拉输入（Pull-up）的作用
 
 CT117E-M4 上按键按下后把引脚接到 GND（低电平 `GPIO_PIN_RESET`），松手后悬空，CubeMX 开启内部 **`Pull-up`** 可以确保松手时引脚被稳稳拉在 3.3V 高电平 `GPIO_PIN_SET`。
@@ -50,6 +54,10 @@ CT117E-M4 上按键按下后把引脚接到 GND（低电平 `GPIO_PIN_RESET`）�
 | `PB1` | B2 | `GPIO_Input` | **`Pull-up`** | 按下为 `0`（Low） |
 | `PB2` | B3 | `GPIO_Input` | **`Pull-up`** | 按下为 `0`（Low） |
 | `PA0` | B4 | `GPIO_Input` | **`Pull-up`** | 按下为 `0`（Low） |
+
+![CubeMX 独立按键 PA0 与 PB0-PB2 上拉输入配置](../assets/ch07-key/cubemx-key-gpio-pullup.png)
+
+> 核对点：切到 `System Core -> GPIO`，确认红框内 `PA0`、`PB0`、`PB1`、`PB2` 四行的 `GPIO mode` 均为 `Input mode` 且 `GPIO Pull-up/Pull-down` 均为 **`Pull-up`**，随后生成代码并进入下面的按键扫描模板。
 
 ## 最小可运行代码与示例
 

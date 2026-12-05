@@ -57,6 +57,10 @@ LED_Task()（每 100ms 执行一次）
 - `PC8 ~ PC15`：`GPIO_Output`，Push-Pull，初始电平 `High`（高电平熄灭）。
 - `PD2`：`GPIO_Output`，Push-Pull，初始电平 `Low`（锁死 74HC573）。
 
+![LED 与 74LS573 锁存器工作原理复核图](../assets/ch04-led/led-74hc573-latch-principle.png)
+
+> 核对点：每次通过“重算最终状态”写完 `LED_Disp(led)` 后，务必确保内部先拉高再立刻拉低 `PD2` 锁死，详见第 4 章的 CubeMX 引脚图与时序说明。
+
 ## 最小可运行代码与示例
 
 本节展示 `LED_Task()` 的标准实战模板（代码片段，对应 [`code/stages/stage1_led_key_lcd.c`](../code/stages/stage1_led_key_lcd.c) 与历年真题 `main.c` 写法）：

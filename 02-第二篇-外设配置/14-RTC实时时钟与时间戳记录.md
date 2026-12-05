@@ -33,6 +33,10 @@
    - `Asynchronous Predivider value` 填 **`127`**，`Synchronous Predivider value` 填 **`249`**（$128 \times 250 = 32000\text{Hz} \rightarrow 1\text{Hz}$）。
 4. 不开闹钟和秒中断，在主循环每 100–200ms 读一次即可。
 
+![CubeMX RTC LSI 127/249 与 Binary 格式配置](../assets/ch14-rtc/cubemx-rtc-config.png)
+
+> 核对点：确认已勾选 `Activate Clock Source` + `Activate Calendar`，下方参数分频为 `127 / 249` 且 `Data Format` 为 `Binary data format`，随后生成代码并用下面 `GetTime` + `GetDate` 成对写法测试走时。
+
 ## 最小可运行代码与示例（唯一入门示例：真题极简读写）
 
 下面直接给出第 16 届国赛 [`Final16/Core/Src/main.c`](../code/past_exams/16th-national/Core/Src/main.c#L438-L446) 中的真实成对读法与简洁校时函数（模块化复用版见 [`code/modules/bsp_rtc.c`](../code/modules/bsp_rtc.c)）：

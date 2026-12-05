@@ -31,8 +31,16 @@
 1. `Connectivity -> USART1`：`Mode` 选择 **`Asynchronous`**。
 2. **核对右下芯片引脚图（关键！）**：确认 TX 为 **`PA9`**、RX 为 **`PA10`**（CubeMX 有时会默认配到 `PC4`/`PC5`，务必手动点回 `PA9`/`PA10`，板上 DAP-Link 只接在这两个脚！）。
 3. `Parameter Settings`：`Baud Rate` = **`9600`**，`Word Length` = `8 Bits`，`Parity` = `None`，`Stop Bits` = `1`。
+
+   ![CubeMX USART1 异步串口与 PA9/PA10 引脚核对](../assets/ch12-uart/cubemx-usart1-config.png)
+
 4. `DMA Settings`：点击 `Add` 添加 **`USART1_RX`**，将 `Mode` 改为 **`Circular`**（配合下面代码每次读完手动重启，不丢帧也不溢出）。
-5. **Keil 勾选**：打开 `Options for Target -> Target`，勾选 **`Use MicroLIB`**。
+
+   ![CubeMX USART1 DMA Settings 添加 Circular 模式接收](../assets/ch12-uart/cubemx-usart1-dma-circular.png)
+
+5. **Keil 勾选**：打开 `Options for Target -> Target`，勾选 **`Use MicroLIB`**（第 2 章已配过的可再次确认）。
+
+   > 下一步：确认上述两图与你的工程完全一致后生成代码，随后粘贴下方的 `fputc` 重定向与 `UART_Task()` 即可测试串口收发。
 
 ## 最小可运行代码与示例（唯一入门示例：第 15 届国赛实战写法）
 

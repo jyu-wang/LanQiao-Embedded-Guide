@@ -43,6 +43,10 @@ MCU (PC8 ~ PC15) ──┬──> 直接连到 LCD 高 8 位数据线（随时�
 2. 拉高 `PD2`（放行数据）；
 3. 立刻拉低 `PD2`（锁死状态）。
 
+![LED 与 74LS573 锁存器工作原理图解](../assets/ch04-led/led-74hc573-latch-principle.png)
+
+> 图示核对：图中 `U1 (74LS573)` 第 11 脚 `LE` 接单片机 `PD2`，`D0~D7` 接 `PC8~PC15`，灯阴极接输出端所以输出 `0` 亮、`1` 灭。
+
 ## CubeMX 配置步骤
 
 新建 `STM32G431RBTx` 工程，按下面 5 步配置（这 5 步以后将成为你每次做题的固定起手式）：
@@ -56,6 +60,24 @@ MCU (PC8 ~ PC15) ──┬──> 直接连到 LCD 高 8 位数据线（随时�
 | **5. LED 锁存脚** | 引脚图点 `PD2` | 设为 `GPIO_Output`，初始 `GPIO output level` 选 **`Low`** | 平时锁死 74HC573，防止后续外设或 LCD 干扰 LED |
 
 最后进入 `Project Manager -> Code Generator`，勾选 `Generate peripheral initialization as a pair of '.c/.h' files per peripheral`，点击右上角 `GENERATE CODE`。
+
+下面给出第 2~5 步的真实 CubeMX 界面对照，第一次点选请逐张核对：
+
+1. **开启 24MHz 外部高速晶振**：左侧 `System Core -> RCC` -> `High Speed Clock (HSE)` 选择 `Crystal/Ceramic Resonator`，确认芯片左侧 `PF0/PF1` 自动切换为 `RCC_OSC_IN/OUT`：
+
+![CubeMX 开启外部高速晶振 HSE](../assets/ch04-led/cubemx-rcc-hse.png)
+
+2. **配置 80MHz 时钟树**：切到 `Clock Configuration` 选项卡 -> 输入框填 `24` MHz -> `PLL Source Mux` 选 `HSE` -> 右侧 `HCLK (MHz)` 输入 `80` 并回车让 CubeMX 自动倍频（`RTC Clock Mux` 保留 `LSI` 给第 14 章使用）：
+
+![CubeMX 80MHz 时钟树配置实景](../assets/ch04-led/cubemx-clock-80mhz.png)
+
+> 注：本教材入门统一采用开发板真实的 **`24MHz HSE -> 80MHz HCLK`**；仓库中部分历届真题 `.ioc` 使用内部 **`16MHz HSI -> 80MHz HCLK`**，两者最终输出的 `80MHz` 定时器/外设基准完全一致。
+
+3. **确认 LED 与锁存脚初始电平**：左侧 `System Core -> GPIO` -> 依次点选 `PC8 ~ PC15` 把 `GPIO output level` 设为 **`High`**（上电灭灯），点选 `PD2` 把 `GPIO output level` 设为 **`Low`**（上电立即锁死 74LS573）：
+
+![CubeMX LED PC8-PC15 与 PD2 初始电平配置](../assets/ch04-led/cubemx-led-gpio.png)
+
+> 下一步：确认上方配置与截图一致后，按第 2 章方法点击 `GENERATE CODE`，打开 Keil 在 `USER CODE BEGIN` 区间加入下面的驱动测试灯效。
 
 ## 最小可运行代码与示例
 

@@ -39,6 +39,10 @@
    - `auto-reload preload`：`Enable`
 4. 在 `PWM Generation Channel 1` 中填写 `Pulse`：`250`（初始 `50%` 占空比）。无需开启中断。
 
+![CubeMX TIM3 CH1 PA6 PWM 输出配置](../assets/ch10-pwm/cubemx-tim3-pwm-config.png)
+
+> 核对点：确认底部 `PA6` 显示 `TIM3_CH1`、`Prescaler = 79`、`Counter Period = 499`、`auto-reload preload = Enable`、`Pulse = 250`，生成代码后进入 `main.c` 调用 `HAL_TIM_PWM_Start` 启动输出。
+
 ## 最小可运行代码与示例（唯一入门示例：`PWM_Set`）
 
 在 `main.c` 初始化阶段（`USER CODE BEGIN 2`）**必须手动启动 PWM 输出**：

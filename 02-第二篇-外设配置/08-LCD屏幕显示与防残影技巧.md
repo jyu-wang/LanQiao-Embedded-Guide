@@ -33,6 +33,10 @@ CT117E-M4 搭载 2.4 寸 320×240 横屏 TFT-LCD，官方资源包已经帮我�
  每行宽度：20 个 ASCII 字符（下标 0 ~ 19）
 ```
 
+![CT117E-M4 彩屏 10 行坐标与 20 字符防残影写法图解](../assets/ch08-lcd/lcd-10-lines-coordinate.png)
+
+> 看图记牢：`Line0–Line9` 每行固定占 `24px` 高度、`20` 个字符宽度，改数字位数变少时必须补空格覆写，不要靠 `LCD_Clear` 暴力刷屏。
+
 > [!CAUTION]
 > **必须牢记的四大显示铁律**
 > 1. **题图行号减 1**：比赛试题通常从“第 1 行”或“第 2 行”开始标注，而代码里的 `Line0` 才是屏幕第 1 行、`Line1` 是第 2 行！
@@ -53,7 +57,15 @@ CT117E-M4 搭载 2.4 寸 320×240 横屏 TFT-LCD，官方资源包已经帮我�
 | LCD 16 位数据线 | `PC0 ~ PC7`、`PC8 ~ PC15` | `GPIO_Output` | `PC8~PC15` 在第 4 章已设为输出（高电平） |
 | LCD 控制线 | `PA8` (RD)、`PB5` (WR)、`PB8` (RS)、`PB9` (CS) | `GPIO_Output` | 保持默认输出配置即可 |
 
-**移植动作**：将官方资料包里的 `lcd.h`、`fonts.h` 放入工程 `Core/Inc`（或你的 `BSP/Inc`），将 `lcd.c` 放入 `Core/Src` 并添加到 Keil 工程树中编译。
+1. **在 CubeMX 芯片视图确认全部 LCD 引脚为绿色 `GPIO_Output`**：先核对顶部 `PB9(CS)、PB8(RS)、PB5(WR)` 以及两侧/底部的 `PC0–PC15`、`PA8(RD)` 均已开启输出（注意 `PB6/PB7` 保持灰色空闲留给第 13 章 I2C）：
+
+![CubeMX LCD 数据线与控制线引脚确认](../assets/ch08-lcd/cubemx-lcd-pinout.png)
+
+2. **移植动作**：将官方资料包里的 `lcd.h`、`fonts.h` 放入工程 `Core/Inc`（或你的 `BSP/Inc`），将 `lcd.c` 放入 `Core/Src` 并添加到 Keil 工程树中，同时确认 `Options for Target -> C/C++ -> Include Paths` 已包含头文件目录：
+
+![Keil 添加官方 lcd.c 并检查头文件路径](../assets/ch08-lcd/keil-add-lcd-driver.png)
+
+> 下一步：按 F7 编译确认 `0 Error(s)`，即可在 `main.c` 中加入下方的 `LCD_Init()` 初始化测试代码。
 
 ## 最小可运行代码与示例
 

@@ -40,7 +40,16 @@
 CubeMX 每次重新生成代码后，用 Keil 打开工程时一定要第一时间确认下面两项（尤其是自己第一次新建工程时）：
 
 1. **Target ->勾选 `Use MicroLIB`**：只要你在代码里用到了 `printf` 重定向（串口打印调试或答题输出），不勾选微库会导致程序卡死在半主机模式（Semihosting），板子表现为“一运行 `printf` 就死机不动”。
+
+   ![Keil Target 页务必勾选 Use MicroLIB](../assets/ch02-setup/keil-use-microlib.png)
+
+   > 核对点：点击工具栏魔术棒（`Options for Target`）-> 切到 `Target` 选项卡 -> 确认红框处 `Use MicroLIB` 已打勾。
+
 2. **Debug -> Settings -> Flash Download -> 勾选 `Reset and Run`**：不勾选的话，每次点完 `LOAD` 下载程序，程序虽然写进了 Flash 但单片机不会自动复位启动，你必须每次手动按板子上的黑色 `RESET` 键才会生效，非常容易误以为代码没烧进去。
+
+   ![Keil Flash Download 务必勾选 Reset and Run](../assets/ch02-setup/keil-reset-and-run.png)
+
+   > 核对点：进入 `Debug` 选项卡 -> 点右上角 `Settings` -> 切到 `Flash Download` -> 确认 `Reset and Run` 已打勾后再点确定保存。
 
 > [!IMPORTANT]
 > **Keil 代码自动补全快捷键**
@@ -50,12 +59,28 @@ CubeMX 每次重新生成代码后，用 Keil 打开工程时一定要第一时�
 
 下面是新建一个合法 `STM32G431RBTx` 工程时的基础设置标准（具体点第一个灯会在第 4 章实战展开）：
 
-1. **芯片选型**：打开 CubeMX -> `ACCESS TO MCU SELECTOR` -> 搜索并选择 **`STM32G431RBTx`**（封装 LQFP64）。
-2. **调试接口（防锁死）**：左侧 `System Core` -> `SYS` -> `Debug` 必须选择 **`Serial Wire`**。
-3. **工程管理（Project Manager）**：
-   - `Project Name` 与 `Project Location`：**路径与工程名全程使用纯英文、不含空格和中文**（中文路径极易导致 Keil 编译异常或找不到头文件路径）。
-   - `Toolchain / IDE`：选择 **`MDK-ARM`**（V5.32 或对应版本）。
-   - `Code Generator` 选项卡：勾选 **`Generate peripheral initialization as a pair of '.c/.h' files per peripheral`**，让每个外设生成独立的 `.c/.h`，避免 `main.c` 膨胀到上千行。
+1. **芯片选型**：打开 CubeMX -> `ACCESS TO MCU SELECTOR` -> 左上角 `Part Number` 输入并选中 **`STM32G431RBT6`**（封装 `LQFP64`）-> 点击右上角 **`Start Project`**。
+
+   ![CubeMX 芯片选型页面搜索 STM32G431RBT6](../assets/ch02-setup/cubemx-mcu-selector.png)
+
+   > 核对点：确认底部列表选中的是 `STM32G431RBT6`（128KB Flash / 32KB RAM / LQFP64），再进入主界面。
+
+2. **调试接口（防锁死）**：左侧 `System Core` -> 点击 `SYS` -> 右侧 `Mode` 中将 `Debug` 改为 **`Serial Wire`**。
+
+   ![CubeMX System Core SYS 选择 Serial Wire](../assets/ch02-setup/cubemx-sys-swd.png)
+
+   > 核对点：右侧芯片图 `PA13`、`PA14` 变绿并标注为 `SYS_JTMS-SWDIO`、`SYS_JTCK-SWCLK`，这一步完成后再继续配后续外设。
+
+3. **工程管理（Project Manager）**：切到顶部 `Project Manager` -> 先在左侧 `Project` 页填写工程信息，再点 `Code Generator` 生成代码：
+   - `Project Name` 与 `Project Location`：**路径与工程名全程使用纯英文、不含空格和中文**（中文路径极易导致 Keil 编译异常或找不到头文件路径）；`Toolchain / IDE` 选择 **`MDK-ARM`**。
+
+   ![CubeMX Project Manager 英文路径与 MDK-ARM 设置](../assets/ch02-setup/cubemx-project-manager.png)
+
+   - 切到左侧 `Code Generator` 选项卡：勾选 **`Generate peripheral initialization as a pair of '.c/.h' files per peripheral`**，让每个外设生成独立的 `.c/.h`，避免 `main.c` 膨胀到上千行；最后点击右上角 **`GENERATE CODE`**。
+
+   ![CubeMX Code Generator 独立文件勾选与生成代码](../assets/ch02-setup/cubemx-code-generator.png)
+
+   > 下一步：代码生成后打开 Keil 工程，立刻对照上方“两个不勾必踩坑的 Keil 开关”检查 `Use MicroLIB` 与 `Reset and Run`。
 
 ## 最小可运行代码与示例
 

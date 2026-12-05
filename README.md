@@ -12,7 +12,9 @@
 
 - **适用对象**：从未参加过蓝桥杯、仅有少量 C 语言基础、希望从零系统掌握 STM32G4 开发并冲击省赛一等奖与全国总决赛的同学与协会学员。
 - **硬件平台**：CT117E-M4 V1.2（主控 `STM32G431RBT6`，板载 `24MHz` HSE 晶振，标准 `80MHz` 主频，自带 DAP-Link 下载器与虚拟串口）。
-- **版本说明**：本仓库现已升级为 `v2.4.0`（包含全部 **32 章正文**：统一“唯一入门示例 + 其他配置方案拓展”的外设教程、直接源自历届真题的实战算法、第 14–17 届省赛与第 13/15/16 届国赛全流程实战、国赛防乱套方法论、8 篇附录、极简考场风格 `code/` 模块、综合起步工程 [`code/template/`](./code/template/README.md)、**7 套可打开 `.ioc`/Keil 的历届真题完整工程源码** [`code/past_exams/`](./code/past_exams/README.md) 以及基于 VitePress 的在线电子书站点；原始个人知识库保留在 [v1.0.0 Release](https://github.com/jyu-wang/LanQiao-Embedded-Guide/releases/tag/v1.0.0) 中）。
+- **版本说明**：本仓库现已升级为 `v2.5.0`（**图文教材升级版**：新增 `assets/` 目录 **32 张**实机 CubeMX 6.17.0 / Keil uVision5 实操标注截图、CT117E-M4 V1.2 官方原理图裁剪标注与核心算法/时序示意图，严格对齐全部 **32 章正文**：统一“唯一入门示例 + 其他配置方案拓展”的外设教程、直接源自历届真题的实战算法、第 14–17 届省赛与第 13/15/16 届国赛全流程实战、国赛防乱套方法论、8 篇附录、极简考场风格 `code/` 模块、综合起步工程 [`code/template/`](./code/template/README.md)、**7 套可打开 `.ioc`/Keil 的历届真题完整工程源码** [`code/past_exams/`](./code/past_exams/README.md) 以及基于 VitePress 的在线电子书站点；图片来源与缺失实拍记录见 [`assets/IMAGE-CREDITS.md`](./assets/IMAGE-CREDITS.md)；原始个人知识库保留在 [v1.0.0 Release](https://github.com/jyu-wang/LanQiao-Embedded-Guide/releases/tag/v1.0.0) 中）。
+
+![CT117E-M4 (V1.2) 核心硬件模块与引脚速查图](./assets/ch01-board/board-layout-map.png)
 
 ## 全书学习路线图
 
