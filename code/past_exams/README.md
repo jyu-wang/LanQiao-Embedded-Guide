@@ -15,10 +15,10 @@
 | 第 14 届省赛 | [14th-provincial/](./14th-provincial/) | [main.c](./14th-provincial/Core/Src/main.c)（530 行） | [Lanqiao14.ioc](./14th-provincial/Lanqiao14.ioc) | [Lanqiao14.uvprojx](./14th-provincial/MDK-ARM/Lanqiao14.uvprojx) | `0 Error(s), 0 Warning(s)` | [第 24 章 · 第 14 届省赛实战](../../04-第四篇-赛题实战/24-省赛实战-第14届ADC与PWM综合闭环.md) |
 | 第 15 届省赛 | [15th-provincial/](./15th-provincial/) | [main.c](./15th-provincial/Core/Src/main.c)（542 行） | [Lanqiao15.ioc](./15th-provincial/Lanqiao15.ioc) | [Lanqiao15.uvprojx](./15th-provincial/MDK-ARM/Lanqiao15.uvprojx) | `0 Error(s), 0 Warning(s)` | [第 25 章 · 第 15 届省赛实战](../../04-第四篇-赛题实战/25-省赛实战-第15届双路输入捕获测频.md) |
 | 第 16 届省赛 | [16th-provincial/](./16th-provincial/) | [main.c](./16th-provincial/Core/Src/main.c)（589 行） | [Lanqiao6_new.ioc](./16th-provincial/Lanqiao6_new.ioc) | [Lanqiao6_new.uvprojx](./16th-provincial/MDK-ARM/Lanqiao6_new.uvprojx) | `0 Error(s), 0 Warning(s)` | [第 26 章 · 第 16 届省赛实战](../../04-第四篇-赛题实战/26-省赛实战-第16届双路ADC与PWM闭环.md) |
-| 第 17 届省赛 | [17th-provincial/](./17th-provincial/) | [main.c](./17th-provincial/Core/Src/main.c)（662 行） | [lanqiao17.ioc](./17th-provincial/lanqiao17.ioc) | [lanqiao17.uvprojx](./17th-provincial/MDK-ARM/lanqiao17.uvprojx) | `0 Error(s), 4 Warning(s)` | 附赠完整实战工程（暂无正文章节） |
-| 第 13 届国赛 | [13th-national/](./13th-national/) | [main.c](./13th-national/Core/Src/main.c)（767 行） | [final-13.ioc](./13th-national/final-13.ioc) | [final-13.uvprojx](./13th-national/MDK-ARM/final-13.uvprojx) | `0 Error(s), 0 Warning(s)` | [第 27 章 · 第 13 届国赛实战](../../04-第四篇-赛题实战/27-国赛实战-第13届频率测量与双路电压记录.md) |
-| 第 15 届国赛 | [15th-national/](./15th-national/) | [main.c](./15th-national/Core/Src/main.c)（1205 行） | [final-15.ioc](./15th-national/final-15.ioc) | [final-15.uvprojx](./15th-national/MDK-ARM/final-15.uvprojx) | `0 Error(s), 0 Warning(s)` | [第 28 章 · 第 15 届国赛实战](../../04-第四篇-赛题实战/28-国赛实战-第15届串口坐标协议与路径行进.md) |
-| 第 16 届国赛 | [16th-national/](./16th-national/) | [main.c](./16th-national/Core/Src/main.c)（1147 行） | [Final16.ioc](./16th-national/Final16.ioc) | [Final16.uvprojx](./16th-national/MDK-ARM/Final16.uvprojx) | `0 Error(s), 0 Warning(s)` | [第 29 章 · 第 16 届国赛实战](../../04-第四篇-赛题实战/29-国赛实战-第16届密码验证与PWM闭环.md) |
+| 第 17 届省赛 | [17th-provincial/](./17th-provincial/) | [main.c](./17th-provincial/Core/Src/main.c)（662 行） | [lanqiao17.ioc](./17th-provincial/lanqiao17.ioc) | [lanqiao17.uvprojx](./17th-provincial/MDK-ARM/lanqiao17.uvprojx) | `0 Error(s), 4 Warning(s)`（见下方说明） | [第 27 章 · 第 17 届省赛实战](../../04-第四篇-赛题实战/27-省赛实战-第17届压力流量与PWM闭环.md) |
+| 第 13 届国赛 | [13th-national/](./13th-national/) | [main.c](./13th-national/Core/Src/main.c)（767 行） | [final-13.ioc](./13th-national/final-13.ioc) | [final-13.uvprojx](./13th-national/MDK-ARM/final-13.uvprojx) | `0 Error(s), 0 Warning(s)` | [第 28 章 · 第 13 届国赛实战](../../04-第四篇-赛题实战/28-国赛实战-第13届频率测量与双路电压记录.md) |
+| 第 15 届国赛 | [15th-national/](./15th-national/) | [main.c](./15th-national/Core/Src/main.c)（1205 行） | [final-15.ioc](./15th-national/final-15.ioc) | [final-15.uvprojx](./15th-national/MDK-ARM/final-15.uvprojx) | `0 Error(s), 0 Warning(s)` | [第 29 章 · 第 15 届国赛实战](../../04-第四篇-赛题实战/29-国赛实战-第15届串口坐标协议与路径行进.md) |
+| 第 16 届国赛 | [16th-national/](./16th-national/) | [main.c](./16th-national/Core/Src/main.c)（1147 行） | [Final16.ioc](./16th-national/Final16.ioc) | [Final16.uvprojx](./16th-national/MDK-ARM/Final16.uvprojx) | `0 Error(s), 0 Warning(s)` | [第 30 章 · 第 16 届国赛实战](../../04-第四篇-赛题实战/30-国赛实战-第16届密码验证与PWM闭环.md) |
 
 ---
 
@@ -43,7 +43,7 @@
 
 ## 验证状态与版权边界说明
 
-- **编译验证记录**：上述 7 套工程在上传整理前均于作者 Windows Keil MDK 5（ARM Compiler V5）原工程目录内留有完整构建日志，全部实现 `0 Error(s)`（前 6 套为 `0 Warning(s)`，`17th-provincial` 为 `4 Warning(s)`）。本次纳入仓库时移除了 `Drivers/` 与构建产物，并对原先使用 GBK/GB18030 编码的源文件统一转码为 UTF-8，其余代码内容保持与原工程一致；在当前 macOS 环境未重新运行 Keil 链接或上电烧录。
+- **编译验证记录**：上述 7 套工程在上传整理前均于作者 Windows Keil MDK 5（ARM Compiler V5）原工程目录内留有完整构建日志，全部实现 `0 Error(s)`（前 6 套为 `0 Warning(s)`；`17th-provincial` 原日志中的 4 条 `last line of file ends without a newline` 警告已在 `v2.3.0` 为 `led.h`/`led.c`/`key.h`/`key.c` 补齐末尾换行符，未改变代码逻辑）。本次纳入仓库时移除了 `Drivers/` 与构建产物，对原先使用 GBK/GB18030 编码及个别乱码注释（`lcd.c` 与 `15th-national/Core/Src/main.c` 节标题注释）的文件统一规范为完整 UTF-8；在当前 macOS 环境未重新运行 Keil 链接或上电烧录。
 - **版权与授权边界**：
   - 作者独立编写的应用层与板级业务代码（如 `main.c`、`key.c`/`key.h`、`led.c`/`led.h`）按本仓库 [MIT License](../../LICENSE-CODE) 开源；
   - STM32CubeMX 自动生成的外设初始化框架与启动文件保留 STMicroelectronics 原文件版权声明；

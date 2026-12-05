@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 备赛问答与学习交流（GitHub Discussions）
+    url: https://github.com/jyu-wang/LanQiao-Embedded-Guide/discussions
+    about: 刷题卡壳、CubeMX 配置报错或备赛规划讨论，请移步 Discussions 交流区

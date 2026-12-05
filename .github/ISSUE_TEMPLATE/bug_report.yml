@@ -1,0 +1,30 @@
+name: 勘误与代码问题反馈
+description: 反馈教材章节错别字、硬件引脚/配置偏差、真题源码边界 Bug 或文档坏链
+title: "[勘误] "
+labels: ["bug"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: 涉及章节或文件路径
+      description: 例如：04-第四篇-赛题实战/27-省赛实战-第17届压力流量与PWM闭环.md 或 code/past_exams/17th-provincial/Core/Src/main.c
+      placeholder: "第 XX 章 / 文件路径"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述与预期修正
+      description: 请说明原本的表述/代码、实际在开发板或 4T 评测网发现的现象，以及建议修改方案
+    validations:
+      required: true
+  - type: dropdown
+    id: verification
+    attributes:
+      label: 是否已在实体开发板或 Keil 上实测？
+      options:
+        - 已在 CT117E-M4 实板验证
+        - 仅在 Keil / 静态阅读中发现
+        - 在 4T 评测网测评中发现
+    validations:
+      required: true

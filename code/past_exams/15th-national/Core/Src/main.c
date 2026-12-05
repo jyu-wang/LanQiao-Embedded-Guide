@@ -78,7 +78,7 @@ typedef struct
 
 char lcd_buf[40];
 
-/* ʱ��Ƭ */
+/* 时间片 */
 uint32_t key_tick = 0;
 uint32_t lcd_tick = 0;
 uint32_t logic_tick = 0;
@@ -89,30 +89,30 @@ uint8_t sys_state = ST_IDLE;
 uint8_t para_sel = 0;
 uint8_t scene = 1;
 
-/* ���� */
+/* 参数 */
 float R_para = 1.0f;
 int B_para = 10;
 
-/* ���� */
+/* 串口 */
 char rx_buf[RX_SIZE];
 char uart_cmd[RX_SIZE];
 volatile uint8_t uart_ready = 0;
 volatile uint16_t uart_len = 0;
 
-/* ���� */
+/* 路径 */
 Point target[MAX_POINT];
 uint8_t target_num = 0;
 
 float cur_x = 0;
 float cur_y = 0;
 
-/* ͳ�� */
+/* 统计 */
 float total_distance = 0.0f;
 uint32_t total_time = 0;
 uint32_t total_time_ms = 0;
 uint8_t sec_cnt = 0;
 
-/* �ٶ� */
+/* 速度 */
 volatile uint32_t cap1 = 0;
 volatile uint32_t cap2 = 0;
 volatile uint8_t cap_flag = 0;
@@ -130,7 +130,7 @@ uint32_t wait_led_tick = 0;
 uint8_t self_test_mode = 0;
 uint8_t self_pwm_case = 0;
 
-/* ===================== printf �ض��� ===================== */
+/* ===================== printf 重定向 ===================== */
 
 int fputc(int ch, FILE *f)
 {
@@ -138,7 +138,7 @@ int fputc(int ch, FILE *f)
     return ch;
 }
 
-/* ===================== LCD ��ȫ��ʾ ===================== */
+/* ===================== LCD 安全显示 ===================== */
 
 void LCD_ShowLine(uint8_t line, const char *str)
 {
@@ -160,7 +160,7 @@ void LED_Task(void)
 {
     uint8_t led = 0x00;
 
-    /* LD1��Busy ����Wait 0.2s ����Idle �� */
+    /* LD1：Busy 常亮，Wait 0.2s 闪烁，Idle 灭 */
     if(sys_state == ST_BUSY)
     {
         led |= 0x01;
@@ -177,7 +177,7 @@ void LED_Task(void)
             led |= 0x01;
     }
 
-    /* LD5~LD8�������� */
+    /* LD5~LD8：场景指示 */
     if(scene == 1) led |= (1 << 4);  // LD5
     if(scene == 2) led |= (1 << 5);  // LD6
     if(scene == 3) led |= (1 << 6);  // LD7
@@ -200,7 +200,7 @@ float Get_ADC_Volt(void)
     return adc_val * 3.3f / 4095.0f;
 }
 
-/* ===================== PWM��PA6=TIM3_CH1��PA7=TIM17_CH1 ===================== */
+/* ===================== PWM：PA6=TIM3_CH1，PA7=TIM17_CH1 ===================== */
 
 void PWM_A_Set(uint16_t freq, uint8_t duty)
 {
@@ -244,7 +244,7 @@ void PWM_B_Set(uint16_t freq, uint8_t duty)
     HAL_TIM_GenerateEvent(&htim17, TIM_EVENTSOURCE_UPDATE);
 }
 
-/* PA6/PA7 ����Ƶ�� */
+/* PA6/PA7 输出频率 */
 uint16_t Get_Freq_A(void)
 {
     if(scene == 1) return 1000;
@@ -261,7 +261,7 @@ uint16_t Get_Freq_B(void)
     return 4000;
 }
 
-/* ��ѹ���õ�����ռ�ձ� */
+/* 电压分档得到占空比 */
 void Get_Duty_ByVolt(float v, uint8_t *duty_a, uint8_t *duty_b)
 {
     if(v < 0.5f)
@@ -314,7 +314,7 @@ void PWM_Task(void)
     PWM_B_Set(Get_Freq_B(), duty_b);   // PA7 TIM17_CH1
 }
 
-/* ===================== ���벶�� PA15 ===================== */
+/* ===================== 输入捕获 PA15 ===================== */
 
 void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 {
@@ -392,7 +392,7 @@ void Speed_Task(void)
     }
 }
 
-/* ===================== ���ڹ��� ===================== */
+/* ===================== 串口管理 ===================== */
 
 void UART_ClearEnd(char *s)
 {
@@ -446,7 +446,7 @@ void Finish_Run(void)
     PWM_B_Set(1000, 0);
 }
 
-/* ===================== ������� ===================== */
+/* ===================== 坐标解析 ===================== */
 
 uint8_t Parse_Points_Manual(char *cmd)
 {
@@ -581,7 +581,7 @@ void Parse_Delete_Command(char *cmd)
     }
 }
 
-/* ===================== �������� ===================== */
+/* ===================== 串口解析 ===================== */
 
 void UART_SendState(void)
 {
@@ -721,7 +721,7 @@ void UART_Task(void)
     }
 }
 
-/* ===================== ·���н� ===================== */
+/* ===================== 路径行进 ===================== */
 
 void Remove_First_Target(void)
 {
@@ -796,7 +796,7 @@ void Move_Task_100ms(void)
     }
 }
 
-/* ===================== ���� ===================== */
+/* ===================== 按键 ===================== */
 
 void Key_Task(void)
 {
@@ -992,7 +992,7 @@ void LCD_Task(void)
     LED_Task();
 }
 
-/* ===================== 100ms ҵ�� ===================== */
+/* ===================== 100ms 业务 ===================== */
 
 void Logic_100ms(void)
 {

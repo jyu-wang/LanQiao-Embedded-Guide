@@ -1,0 +1,28 @@
+name: 补充真题题解或改进方案
+description: 投稿尚未覆盖的届次（如第 14 届国赛）思路拆解、更优解法或客观题解析
+title: "[贡献] "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: exam
+    attributes:
+      label: 对应届次与模块
+      placeholder: "例如：第 14 届国赛 / 第 16 届省赛新解法"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: 方案概要与说明
+      description: 请简要描述你提供的工程结构、核心状态机思路或改进点
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 版权与隐私自查确认
+      options:
+        - label: 我确认提交内容均为原创编写或合法开源部分，不包含官方真题 PDF 原卷或收费资料
+          required: true
+        - label: 若附带工程源码，已移除 Drivers/、.mxproject 及 Keil 编译缓存文件
+          required: true

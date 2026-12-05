@@ -17,3 +17,6 @@ DebugConfig/
 *.d
 *.o
 *.dep
+node_modules/
+.vitepress/cache/
+.vitepress/dist/

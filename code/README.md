@@ -21,11 +21,16 @@ code/
 │   ├── bsp_uart_dma.h / bsp_uart_dma.c
 │   ├── bsp_eeprom.h / bsp_eeprom.c
 │   └── bsp_rtc.h / bsp_rtc.c
-└── stages/                      # 随教材章节递增的 4 个阶段主控逻辑参考
-    ├── stage1_led_key_lcd.c     # 阶段一：LED + 按键 + LCD + 非阻塞时间片（第 4–8 章）
-    ├── stage2_adc_pwm_ic_loop.c # 阶段二：R37 采电压控 PWM + 输入捕获测频闭环（第 9–11 章）
-    ├── stage3_uart_eeprom_rtc.c # 阶段三：串口 DMA 不定长解析 + EEPROM + RTC 日志（第 12–14 章）
-    └── stage4_contest_template.c# 阶段四：五任务竞赛总框架 + Edit/Para + 有限状态机（第 16–22 章）
+├── stages/                      # 随教材章节递增的 4 个阶段主控逻辑参考
+│   ├── stage1_led_key_lcd.c     # 阶段一：LED + 按键 + LCD + 非阻塞时间片（第 4–8 章）
+│   ├── stage2_adc_pwm_ic_loop.c # 阶段二：R37 采电压控 PWM + 输入捕获测频闭环（第 9–11 章）
+│   ├── stage3_uart_eeprom_rtc.c # 阶段三：串口 DMA 不定长解析 + EEPROM + RTC 日志（第 12–14 章）
+│   └── stage4_contest_template.c# 阶段四：五任务竞赛总框架 + Edit/Para + 有限状态机（第 16–22 章）
+├── template/                    # CT117E-M4 综合基础起步工程（见 ./template/README.md）
+│   ├── README.md                # 预置模块说明与复制 Drivers/ 开箱编译指引
+│   ├── all_test.ioc             # CubeMX 基础工程配置（LED/Key/LCD/I2C/USART1 DMA/RTC）
+│   ├── Core/                    # 完整外设初始化、官方 LCD/I2C 驱动与五任务主循环骨架
+│   └── MDK-ARM/                 # Keil MDK 工程（all_test.uvprojx + 启动文件）
 └── past_exams/                  # 7 套作者自写历届真题完整 CubeMX + Keil 工程源码（见 ./past_exams/README.md）
     ├── README.md                # 7 套真题工程目录索引、Drivers/ 恢复编译方法与编译记录
     ├── 14th-provincial/         # 第 14 届省赛（Lanqiao14.ioc + Core + MDK-ARM）
@@ -37,7 +42,7 @@ code/
     └── 16th-national/           # 第 16 届国赛（Final16.ioc + Core + MDK-ARM）
 ```
 
-> **历届真题完整工程说明**：如需直接参考带 `.ioc` 和 `.uvprojx` 的完整真题项目，请查看 [历届真题工程目录（`past_exams/`）](./past_exams/README.md)。
+> **起步工程与历届真题说明**：刷题起步可直接复用 [综合基础起步模板（`template/`）](./template/README.md)；查看已整理真题源码请进入 [历届真题工程目录（`past_exams/`）](./past_exams/README.md)。
 
 ---
 
