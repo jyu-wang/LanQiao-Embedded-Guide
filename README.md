@@ -4,7 +4,7 @@
 
 全书围绕一条核心思想展开：无论省赛还是国赛，85 分程序设计题本质上都只有两块——**外设配置**（读题识别硬件 -> CubeMX 配置 -> HAL/官方驱动）与**逻辑算法**（把需求拆解为非阻塞时间片、参数回滚、数值映射、时间窗口、有限状态机与串口协议）。
 
-**[从序章开始学习](./00-序章/00-蓝桥杯嵌入式到底考什么.md)** | **[在线电子书阅读（含搜索与侧边栏）](https://jyu-wang.github.io/LanQiao-Embedded-Guide/)** | **[4T 评测网刷题测评](https://www.4t.wiki/)**
+**[从序章开始学习](./00-序章/00-蓝桥杯嵌入式到底考什么.md)** | **[零基础环境安装指南](./01-第一篇-零基础入门/02-开发环境搭建与CubeMX初体验.md#从零开始安装开发环境)** | **[在线电子书阅读（含搜索与侧边栏）](https://jyu-wang.github.io/LanQiao-Embedded-Guide/)** | **[4T 评测网刷题测评](https://www.4t.wiki/)**
 
 ---
 
@@ -12,7 +12,7 @@
 
 - **适用对象**：从未参加过蓝桥杯、仅有少量 C 语言基础、希望从零系统掌握 STM32G4 开发并冲击省赛一等奖与全国总决赛的同学与协会学员。
 - **硬件平台**：CT117E-M4 V1.2（主控 `STM32G431RBT6`，板载 `24MHz` HSE 晶振，标准 `80MHz` 主频，自带 DAP-Link 下载器与虚拟串口）。
-- **版本说明**：本仓库现已升级为 `v2.5.0`（**图文教材升级版**：新增 `assets/` 目录 **32 张**实机 CubeMX 6.17.0 / Keil uVision5 实操标注截图、CT117E-M4 V1.2 官方原理图裁剪标注与核心算法/时序示意图，严格对齐全部 **32 章正文**：统一“唯一入门示例 + 其他配置方案拓展”的外设教程、直接源自历届真题的实战算法、第 14–17 届省赛与第 13/15/16 届国赛全流程实战、国赛防乱套方法论、8 篇附录、极简考场风格 `code/` 模块、综合起步工程 [`code/template/`](./code/template/README.md)、**7 套可打开 `.ioc`/Keil 的历届真题完整工程源码** [`code/past_exams/`](./code/past_exams/README.md) 以及基于 VitePress 的在线电子书站点；图片来源与缺失实拍记录见 [`assets/IMAGE-CREDITS.md`](./assets/IMAGE-CREDITS.md)；原始个人知识库保留在 [v1.0.0 Release](https://github.com/jyu-wang/LanQiao-Embedded-Guide/releases/tag/v1.0.0) 中）。
+- **版本说明**：本仓库现已升级为 `v2.5.1`（在 `v2.5.0` **32 张**图文教材基础上，于 [第 2 章](./01-第一篇-零基础入门/02-开发环境搭建与CubeMX初体验.md#从零开始安装开发环境) 补充了面向零基础选手的 **8 步从零开发环境安装指南**——覆盖 Keil MDK5、Community Edition 授权、AC5/AC6 编译器切换截图、STM32G4xx DFP 与 STM32CubeG4 固件包对比、DAP-Link 驱动、官方资源包与环境验收清单，共计 **33 张**图片；包含全部 **32 章正文**、[`code/modules/`](./code/README.md)、综合起步工程 [`code/template/`](./code/template/README.md)、**7 套历届真题完整工程源码** [`code/past_exams/`](./code/past_exams/README.md) 及 VitePress 在线电子书；图片来源记录见 [`assets/IMAGE-CREDITS.md`](./assets/IMAGE-CREDITS.md)；原始个人知识库保留在 [v1.0.0 Release](https://github.com/jyu-wang/LanQiao-Embedded-Guide/releases/tag/v1.0.0) 中）。
 
 ![CT117E-M4 (V1.2) 核心硬件模块与引脚速查图](./assets/ch01-board/board-layout-map.png)
 

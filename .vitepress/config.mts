@@ -27,6 +27,7 @@ export default defineConfig({
     },
     nav: [
       { text: '全书目录', link: '/' },
+      { text: '环境安装', link: '/01-第一篇-零基础入门/02-开发环境搭建与CubeMX初体验#从零开始安装开发环境' },
       { text: '序章开始', link: '/00-序章/00-蓝桥杯嵌入式到底考什么' },
       { text: '真题源码库', link: '/code/past_exams/README' },
       { text: '起步模板', link: '/code/template/README' },

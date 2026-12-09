@@ -1,6 +1,6 @@
 # 图片资源与来源说明（IMAGE-CREDITS）
 
-> 本文件记录 `LanQiao-Embedded-Guide` `v2.5.0` 图文教材升级中 `assets/` 目录下全部 **32 张图片**的来源、对应章节、校准标准、脱敏状态与当前缺失实景清单。  
+> 本文件记录 `LanQiao-Embedded-Guide` `v2.5.1` 图文教材升级中 `assets/` 目录下全部 **33 张图片**的来源、对应章节、校准标准、脱敏状态与当前缺失实景清单。  
 > 所有实操截图均严格对齐新版教材的唯一入门配置，绝不使用 AI 生成的虚假 CubeMX / Keil / 4T 评测界面，亦不虚构硬件实验照片。
 
 ---
@@ -15,7 +15,7 @@
 
 ---
 
-## 二、已收录图片清单（32 张）
+## 二、已收录图片清单（33 张）
 
 ### 1. `assets/ch01-board/`（第 1 章 & 首页总览）
 
@@ -32,6 +32,7 @@
 | `cubemx-sys-swd.png` | 第 2 章 | STM32CubeMX 6.17.0 实机真截图 + 标注 | `SYS -> Debug = Serial Wire`（PA13/PA14 防锁死） |
 | `cubemx-project-manager.png` | 第 2 章 | STM32CubeMX 6.17.0 实机真截图 + 标注 | `D:\LQ_Project\LanQiao_Demo` + `MDK-ARM`，已裁除个人目录 |
 | `cubemx-code-generator.png` | 第 2 章 | STM32CubeMX 6.17.0 实机真截图 + 标注 | 勾选独立 `.c/.h` 生成 + `GENERATE CODE` |
+| `keil-compiler-version.png` | 第 2 章 | Keil uVision5 实机真截图 + 标注（`v2.5.1` 新增） | `Target -> ARM Compiler` 选型（AC6/AC5）与 `Single Precision` 浮点开启 |
 | `keil-use-microlib.png` | 第 2 章 | Keil uVision5 实机真截图 + 标注 | `Target -> Use MicroLIB` 已勾选 |
 | `keil-reset-and-run.png` | 第 2 章 | Keil uVision5 实机真截图 + 标注 | `Flash Download -> Reset and Run` 已勾选 |
 
@@ -84,3 +85,4 @@
 2. **真机通电运行后的 LCD 彩屏实拍图 & LED 亮灭实拍图**（第 4 章、第 8 章及第 4 篇赛题工程尚未附带相机实拍图）。
 3. **4T 线上评测平台实战提交 / 得分界面真实截图**（暂无未脱敏真实评测记录截图）。
 4. **串口调试助手真实硬件收发日志截图**（第 12 章已提供 CubeMX 配置实拍图，上位机实收截图留待后续实机补录）。
+5. **Keil `Pack Installer` 与 CubeMX `Manage embedded software packages` 在线/本地安装向导截图**（`v2.5.1` 编撰期间远程 ROG 主机离线，依据绝不重装/不伪造界面的原则暂以文字分步操作配合 B 站及图文参考教程替代）。

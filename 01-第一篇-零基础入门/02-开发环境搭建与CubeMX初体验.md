@@ -2,9 +2,9 @@
 
 ## 本章学习目标
 
-1. 完成 **STM32CubeMX + Keil MDK-ARM + STM32G4 固件包 + DAP-Link** 的基础开发环境准备。
-2. 认识蓝桥杯赛场官方资源数据包里有什么文件、怎么在考试中合法借用它们。
-3. 记住 Keil 工程中必须勾选的两个关键开关（`Use MicroLIB` 与 `Reset and Run`），彻底避免烧录不运行或串口无输出。
+1. 完成 **Keil MDK5（含授权与 AC5/AC6 编译器）、STM32G4xx DFP、STM32CubeMX、STM32CubeG4 HAL 固件包、DAP-Link 驱动与串口助手** 的从零安装配置。
+2. 弄清 Keil 芯片支持包与 CubeMX 固件包的区别，以及 AC5 / AC6 编译器对仓库真题工程的兼容处理。
+3. 认识蓝桥杯赛场官方资源数据包里有什么文件、怎么在考试中合法借用它们，并记住 Keil 中 `Use MicroLIB` 与 `Reset and Run` 两个关键开关。
 
 ## 前置知识
 
@@ -13,6 +13,135 @@
 ## 为什么比赛需要这个知识
 
 蓝桥杯嵌入式比赛在考场电脑上已经预装好软件，但平时自己在宿舍或实验室练习时，最常见的劝退点就是“新建工程编译报错”、“下载器识别不到芯片”、“程序下进去了却得按一下黑键复位才跑”、“`printf` 死活不出东西”。这些问题百分之九十不是代码写错了，而是工程环境和工具链配置漏了一个勾。
+
+## 从零开始安装开发环境
+
+如果你拿到一台还没有安装任何嵌入式软件的全新 Windows 电脑，严格按下面 **8 步顺序**安装即可。作者在本教材配套真题工程中实测并稳定通过的版本基线如下：
+
+| 组件 | 作者实测基线版本 | 新手装机建议 |
+|---|---|---|
+| **Keil MDK5** | MDK-ARM V5（配套 ARMCLANG `V6.24`） | 安装新版 MDK 5.37+ 配合 **Community Edition** 免费非商业授权；路径全英文 |
+| **STM32G4xx_DFP** | `1.2.0`（省赛旧工程）/ `2.2.0`（国赛与模板） | 装最新版 `2.x`（若直接打开旧省赛工程可按提示安装 `1.2.0` 或切编译器） |
+| **STM32CubeMX** | `6.16.0` / `6.17.0` | 从 ST 官网下载最新版 `6.x` 即可（新版已自带内置 JRE，无需单独配置 Java） |
+| **STM32Cube_FW_G4** | `V1.6.2` / `V1.6.3` | 通过 CubeMX 内部包管理器或本地 ZIP 导入安装与当前 CubeMX 匹配的最新版 |
+
+> **精选外部参考教程（可配合实操对照）**
+> - **视频首选（B 站手把手演示）**：`Alice_西风` — [《【蓝桥杯】【嵌入式】官方环境配置（2025）》](https://www.bilibili.com/video/BV1LeR2YBE9Z/)（完整演示资源包工具、CubeMX 与 Keil 安装细节）
+> - **图文首选（魔乐社区 / CSDN）**：`ZEROTWO_零贰` — [《【蓝桥杯】蓝桥杯嵌入式组实训（一）》](https://modelers.csdn.net/699fa7117bbde9200b99da1b.html)（含 CubeMX 离线固件包与 Keil DFP 离线安装流程）
+> - **CubeMX 建工程补充**：阿里云开发者社区 — [《蓝桥杯 STM32G431 使用 STM32CubeMX 创建工程点亮 LED》](https://developer.aliyun.com/article/1460449)
+
+---
+
+### 1. 安装 Keil MDK5
+
+- **软件用途**：负责编写 C 业务代码、调用编译器生成 `.hex/.axf` 可执行文件、连接下载器烧录与单步调试。
+- **推荐版本**：`Keil MDK 5.37` 及以上版本（推荐官方最新版）；若希望原生自带经典 AC5 编译器，也常见使用 `5.32`–`5.36`。
+- **官方下载**：[Keil MDK 官方下载页](https://www.keil.com/download/product/)（填写学校邮箱或基本信息后下载 `MDK5xx.EXE`）。
+- **简明安装步骤**：
+  1. 双击安装包，安装目录和 Pack 存放目录**必须全英文、无空格、无中文**（例如 `C:\Keil_v5` 或 `D:\Keil_v5`）。
+  2. 填写姓名/邮箱信息（纯英文即可）等待安装完成；若弹出驱动安装提示窗口全部点击允许/安装。
+- **注意事项**：绝对不要安装到带中文用户名或桌面目录下，否则后续 `armclang` / `armlink` 调用路径极易报 `cannot open source input file`。
+- **参考教程**：[BV1LeR2YBE9Z 视频中 Keil 安装片段](https://www.bilibili.com/video/BV1LeR2YBE9Z/)。
+
+---
+
+### 2. 配置合法授权及所需编译器
+
+- **软件用途**：解锁完整编译代码容量（无 32KB 评估版限制，CT117E-M4 工程接入 LCD/HAL 后极易超过 32KB），并确认项目使用的 ARM 编译器（`AC6` / `AC5`）就绪。
+- **推荐方案与官方链接**：学生备赛与非商业学习直接申请 Arm 官方免费正版授权——[Keil MDK Community Edition 官方页面](https://www.keil.arm.com/mdk-community/)（免费注册 Arm 账号，无 32KB 代码大小限制，合法解锁 `Arm Compiler 6`）。
+- **简明配置步骤**：
+  1. 联网打开 Keil uVision5，点击菜单 `File -> License Management...`，切换到 **`User-Based License`** 选项卡，点击 **`Activate / Deactivate...`**。
+  2. 在弹出的 `Arm License Management Utility` 右上角点击 `License Server...`，填入官方社区授权服务器地址 `https://mdk-preview.keil.arm.com` 并点击 `Query`。
+  3. 选中列表中的 **`Keil MDK Community`** 点击 `Activate`，按提示登录免费 Arm 账号即完成激活。
+  4. 在工程中点击魔术棒 `Options for Target -> Target` 选项卡，查看 `ARM Compiler` 下拉框选型：
+
+![Keil 编译器版本选择（AC6 / AC5）与硬件浮点开关](../assets/ch02-setup/keil-compiler-version.png)
+
+> **关键说明：AC5 与 AC6 对本仓库历届真题工程的兼容规律**
+> - **`AC6 (ARMCLANG)`**（新版 Keil 默认自带，`Keil MDK Community` 原生支持）：编译速度快、报错提示清晰。本仓库 **`code/template/` 起步模板** 与 **第 13 / 15 / 16 届国赛真题工程**（`uAC6=1`）默认使用 AC6。
+> - **`AC5 (ARMCC)`**：Keil `5.37` 起已不再默认内置，若直接打开老版 CubeMX 生成的工程（例如本仓库 **第 14 / 15 / 16 / 17 届省赛原始真题工程**，`uAC6=0`），新版 Keil 会提示找不到 `Default Compiler Version 5`。
+> - **两种解决办法**：① 最推荐做法是点开 `Options for Target -> Target -> ARM Compiler` 直接切到 **`Use default compiler version 6`**（如个别老文件报零散语法警告，用最新版 CubeMX 重新勾选 `MDK-ARM` 生成一次即可）；② 若需原封不动编译 AC5 旧工程，可参考社区教程向 `Keil_v5\ARM\ARMCC` 目录单独补装 AC5 工具链。
+
+---
+
+### 3. 安装 STM32G4xx DFP 芯片支持包
+
+- **软件用途**：向 Keil 提供 `STM32G431RBT6` 的芯片型号列表、寄存器头文件、启动文件与 Flash 烧录算法（`.FLM`）；**不装它，Keil 打开工程就会报错找不到设备且无法点击下载**。
+- **推荐版本**：`Keil.STM32G4xx_DFP` `1.2.0`（配套老真题）或 `2.x` 最新版（如 `2.2.0`）。
+- **官方下载**：[Keil STM32G4xx_DFP 官方版本页](https://www.keil.arm.com/packs/stm32g4xx_dfp-keil/versions/)。
+- **简明安装步骤**：
+  - **方法 A（离线包，最快，推荐）**：从上方官网下载或竞赛资料包中找到 `Keil.STM32G4xx_DFP.x.x.x.pack`，**直接双击**即可自动安装到 Keil 的 `Packs` 目录。
+  - **方法 B（Keil 内在线安装）**：在 Keil 工具栏点击绿色 `Pack Installer` 图标，待右侧列表刷新完成后，搜索 `STM32G431RBTx` 并点击右侧 `Keil::STM32G4xx_DFP` 的 `Install`。
+- **注意事项**：如果安装离线 `.pack` 时弹出提示找不到 Keil 路径，先运行一次 Keil 主程序再双击 `.pack`；若同时需要无警告打开本仓库第 14–17 届省赛 `.uvprojx`，可一并安装 `1.2.0` 或直接切为当前已装版本。
+- **参考教程**：[魔乐社区文章「离线安装 G4 芯片包到 Keil5」小节](https://modelers.csdn.net/699fa7117bbde9200b99da1b.html)。
+
+---
+
+### 4. 安装 STM32CubeMX
+
+- **软件用途**：图形化配置引脚复用、外部 24MHz 晶振与 80MHz 时钟树，并一键生成带 `USER CODE` 保护区的 HAL 库工程骨架。
+- **推荐版本**：`6.x`（作者实测使用 **`6.16.0` / `6.17.0`**，官网最新版即可）。
+- **官方下载**：[ST 官方 STM32CubeMX 页面](https://www.st.com/en/development-tools/stm32cubemx.html)（下载 `en.stm32cubemx-win-v6-xx-x.zip`，登录免费 ST 账号或通过 ST Guest 下载）。
+- **简明安装步骤**：解压安装包后以管理员身份运行安装向导，**安装目录必须全程纯英文（如 `C:\Program Files\STMicroelectronics\STM32Cube\STM32CubeMX` 或 `D:\STM32CubeMX`）**，按默认勾选一路下一步完成安装。
+- **注意事项**：CubeMX 生成工程和存放仓库的默认用户路径尽量避免中文目录；若在 `Project Manager` 中修改 `Firmware Package` 路径，也要保证纯英文。
+
+---
+
+### 5. 安装 STM32CubeG4 HAL 固件包
+
+- **软件用途**：包含生成初始化代码所需的全部底层驱动源码（`Drivers/STM32G4xx_HAL_Driver`）和芯片模板；CubeMX 根据版本规则从该固件包拷贝代码进你的工程。
+- **推荐版本**：与当前 CubeMX 配套的 `STM32Cube FW_G4` 最新版（作者实测使用 **`V1.6.2` / `V1.6.3`**）。
+- **官方下载**：[ST 官方 STM32CubeG4 固件包页面](https://www.st.com/en/embedded-software/stm32cubeg4.html)。
+- **简明安装步骤**：
+  - **方式 A（在线安装，最省心）**：打开 CubeMX，点击菜单 `Help -> Manage embedded software packages`，切到 `STMicroelectronics` 选项卡，展开 **`STM32G4`**，勾选最新版本后点击底部 `Install`。
+  - **方式 B（离线本地安装，断网备赛必会）**：如果在官方页或选手包下载了 `stm32cube_fw_g4_vxxx.zip`，同样在 `Manage embedded software packages` 窗口点击左下角 **`From Local...`**，选中该压缩包即可直接导入（**不要提前自己手动解压乱放**，交给 `From Local` 自动解包到仓库目录）。
+- **注意事项**：如果本仓库某个 `.ioc`（如 `1.6.2`）比你本地装的版本略旧，CubeMX 打开时会询问 `Migrate`（迁移到新版）或 `Continue`，正常练习选择 `Migrate` 即可兼容；下表把新手最容易混的两个“G4 支持包”一次分清：
+
+| 对比维度 | Keil `STM32G4xx_DFP`（芯片支持包） | CubeMX `STM32CubeG4`（HAL 固件包） |
+|---|---|---|
+| **谁来使用** | **Keil uVision5** | **STM32CubeMX** |
+| **里面有什么** | 芯片型号定义、启动文件 `.s`、芯片头与 Flash 烧录算法 `.FLM` | `STM32G4xx_HAL_Driver` 外设驱动源码与中间件模板 |
+| **常见安装包格式** | `.pack`（如 `Keil.STM32G4xx_DFP.2.2.0.pack`） | `.zip`（如 `stm32cube_fw_g4_v163.zip`） |
+| **安装入口** | 双击 `.pack` 或 Keil `Pack Installer` | CubeMX `Help -> Manage embedded software packages` |
+| **缺少时的典型报错** | Keil 打开找不到芯片、`Device not found`、无法擦写 Flash | CubeMX 点 `GENERATE CODE` 时提示下载/缺失 Firmware Package |
+
+- **参考教程**：[魔乐社区文章「离线安装芯片包到 CubeMX 文件目录下」小节](https://modelers.csdn.net/699fa7117bbde9200b99da1b.html)。
+
+---
+
+### 6. 配置 DAP-Link 下载器与驱动
+
+- **组件用途**：CT117E-M4 开发板通过左上角 USB 口板载了 **CMSIS-DAP（DAP-Link）** 调试与虚拟串口二合一芯片，一根线同时负责烧录调试和串口打印。
+- **驱动要求**：Windows 10 / 11 对标准 CMSIS-DAP HID 设备和 USB 虚拟串口均**免驱即插即用**，无需额外买 ST-Link，也无需专门装 CH340（CT117E-M4 板载非 CH340 方案）。
+- **简明配置步骤**：
+  1. 用一根**确认带数据传输功能**的 USB 线把 CT117E-M4 连上电脑，确认板上电源指示灯亮起。
+  2. 右键“此电脑 -> 管理 -> 设备管理器”，确认在`人体学输入设备`下出现 `CMSIS-DAP`（或便携设备/通用串行总线控制器中识别正常），且在`端口 (COM 和 LPT)` 下新增一个 `USB 串行设备 (COMx)`（若有黄色感叹号，换一条 USB 数据线或重插主板背面 USB 口，必要时使用资料包中的串口/DAP 驱动补装）。
+  3. 在 Keil 工程中进入 `Options for Target -> Debug`，右上角下拉选择 **`CMSIS-DAP Debugger`**；点旁边 `Settings` 进入后，检查右上角 `SW Device` 列表是否正常读出 **`IDCODE`**（通常为 `0x2BA01477` 或对应内核 ID），并切到 `Flash Download` 确认勾选 `Reset and Run`（具体操作看下文“两个不勾必踩坑的 Keil 开关”）。
+- **参考教程**：[BV1LeR2YBE9Z 视频中 CMSIS-DAP 下载验证](https://www.bilibili.com/video/BV1LeR2YBE9Z/) 与 [阿里云文章调试器配置小节](https://developer.aliyun.com/article/1460449)。
+
+---
+
+### 7. 准备官方竞赛资源包及串口助手
+
+- **组件用途**：获取赛题允许合法复制的底层驱动（`lcd.c/h`、`fonts.h`、`i2c_hal.c/h`）、CT117E-M4 官方原理图 PDF，以及调试串口协议必备的上位机助手。
+- **官方下载**：前往 [蓝桥杯大赛官网（电子赛）](https://dasai.lanqiao.cn/) 比赛资料与通知栏，下载最新一届嵌入式设计与开发选手官方资源数据包（或向校内集训队老师/同学获取当年统一下发的实训数据包）。
+- **准备建议**：
+  1. 把官方资源包里的 `lcd` 驱动文件夹、资料包自带驱动与原理图 PDF 解压到**纯英文固定目录**（如 `D:\LanQiao_Refs`），避免每次做题在深层目录里翻找。
+  2. 安装一款轻便无捆绑的串口调试助手（可用官方资料包内置串口工具，或常用的 XCOM / SSCOM / VOFA+），设置好与本教材一致的 **`9600` 波特率、8 数据位、无校验、1 停止位**。
+- **注意事项**：比赛时务必使用考场发给你的那一版 `lcd.c` 和 `i2c_hal.c`，平时练习不要去改 `lcd.c` 底层函数签名，确保考场直接复用零失误。
+
+---
+
+### 8. 检查环境是否安装成功
+
+在继续阅读下一节新建第一个工程前，逐项勾选下面 4 条确认整个环境已打通：
+
+- [ ] Keil 打开无报错，`File -> License Management` 已激活（如 `Keil MDK Community`），`Pack Installer` 中可见 `STM32G431RBTx`。
+- [ ] 打开本仓库 [`code/template/MDK-ARM/all_test.uvprojx`](../code/template/MDK-ARM/all_test.uvprojx) 并按下 `F7` 编译，输出窗口提示 **`0 Error(s)`**。
+- [ ] 打开 STM32CubeMX，点击 `ACCESS TO MCU SELECTOR` 能搜出 `STM32G431RBT6`，且在 `Help -> Manage embedded software packages` 中能看到已安装绿色标记的 `STM32CubeG4`。
+- [ ] 插上 CT117E-M4 后，设备管理器能看见串口号 `COMx`，且 Keil `Debug -> CMSIS-DAP Debugger -> Settings` 能读出芯片 `SW Device IDCODE`（暂无开发板的同学可先完成前 3 项，再接着学下方 CubeMX 基础流程）。
+
+---
 
 ## 核心概念讲解
 
