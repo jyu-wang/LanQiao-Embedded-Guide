@@ -46,7 +46,7 @@ CubeMX 时钟树配置：**HSE = `24` MHz -> HCLK = `80` MHz**。所有定时器
 
 ### 第三档：考场现查官方资料包即可
 
-- **《嵌入式设计与开发实训指导》附录 B**：考场忘记结构体名或参数顺序时，直接打开官方 PDF 查表 `B.3 (GPIO)`、`B.4 (USART)`、`B.7 (ADC)`、`B.8 (TIM)`、`B.9 (NVIC)`；或在 Keil 中敲前缀按 `Ctrl + Alt + Space` 自动补全。
+- **工程内置 HAL 头文件与芯片手册**：考场忘记结构体名或参数顺序时，直接打开工程树 `Drivers/STM32G4xx_HAL_Driver/Inc/` 下对应外设头文件（如 `stm32g4xx_hal_tim.h`、`stm32g4xx_hal_adc.h`、`stm32g4xx_hal_rtc.h`），或在 Keil 中敲前缀按 `Ctrl + Alt + Space` / 右键 `Go To Definition` 查阅；硬件寄存器与器件地址可翻考场下发的数据手册 PDF。
 - **软件 I2C (`i2c_hal.h`)**：`I2CInit()`、`I2CStart()`、`I2CStop()`、`I2CSendByte()`、`I2CReceiveByte()`、`I2CWaitAck()`、`I2CSendNotAck()`。
 
 ---
